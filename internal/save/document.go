@@ -156,6 +156,28 @@ func OpenSession(path string) (*Session, error) {
 	return &Session{p, d, d.Bytes()}, nil
 }
 func (s *Session) Changed() bool { return !bytes.Equal(s.original, s.Document.data) }
+
+func (s *Session) isSource(path string) (bool, error) {
+	if path == s.Path {
+		return true, nil
+	}
+	target, err := os.Stat(path)
+	if os.IsNotExist(err) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	source, err := os.Stat(s.Path)
+	if os.IsNotExist(err) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	return os.SameFile(source, target), nil
+}
+
 func (s *Session) Save(path string) error {
 	p, e := filepath.Abs(path)
 	if e != nil {
@@ -163,16 +185,6 @@ func (s *Session) Save(path string) error {
 	}
 	if _, e = Parse(s.Document.data); e != nil {
 		return e
-	}
-	same := p == s.Path
-	if same {
-		b, e := os.ReadFile(s.Path)
-		if e != nil {
-			return e
-		}
-		if !bytes.Equal(b, s.original) {
-			return fmt.Errorf("the source save changed on disk; reopen it before saving")
-		}
 	}
 	f, e := os.CreateTemp(filepath.Dir(p), ".xbde-*.tmp")
 	if e != nil {
@@ -189,11 +201,27 @@ func (s *Session) Save(path string) error {
 	if closeErr != nil {
 		return closeErr
 	}
-	if e = os.Rename(f.Name(), p); e != nil {
+	same, e := s.isSource(p)
+	if e != nil {
 		return e
 	}
 	if same {
-		s.original = s.Document.Bytes()
+		b, e := os.ReadFile(s.Path)
+		if e != nil {
+			return e
+		}
+		if !bytes.Equal(b, s.original) {
+			return fmt.Errorf("the source save changed on disk; reopen it before saving")
+		}
+	}
+	if e = os.Rename(f.Name(), p); e != nil {
+		return e
+	}
+	// Replacing a hard link can leave the original directory entry untouched.
+	if same {
+		if replaced, _ := s.isSource(p); replaced {
+			s.original = s.Document.Bytes()
+		}
 	}
 	return nil
 }
