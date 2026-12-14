@@ -30,7 +30,9 @@ French/Spanish skill-branch labels retain their verified English names.
 
 ## Get started
 
-With Go installed:
+[Download the latest release](https://github.com/jinghaihan/xbde-save-editor/releases/latest) for Windows, macOS or Linux. Each archive includes the desktop editor and the CLI.
+
+To run from source with Go installed:
 
 ```sh
 go run ./cmd/xbde-editor
@@ -73,7 +75,7 @@ go build -o build/xbde-cli ./cmd/xbde-cli
 python3 scripts/test_cli.py --cli build/xbde-cli
 ```
 
-Releases use `python3 scripts/release.py`. There is no published release yet.
+Releases use `python3 scripts/release.py`.
 
 ## Credits
 
