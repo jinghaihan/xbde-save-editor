@@ -12,7 +12,7 @@ func (c Character) Equipment(slot int) Equipment {
 	return Equipment{c.d, c.ID, slot}
 }
 func (e Equipment) reference() int {
-	return CharacterOffset + (e.CharacterID-1)*CharacterSize + characterField(e.Slot)
+	return e.d.characterOffset(e.CharacterID) + characterField(e.Slot)
 }
 func (e Equipment) Index() int { return e.d.u16(e.reference()) }
 func (e Equipment) Exists() bool {
@@ -58,7 +58,7 @@ func (d *Document) hasSkill(character, skill int) bool {
 	if def.CharacterId() == character {
 		return true
 	}
-	p := CharacterOffset + (character-1)*CharacterSize + 0xc4 + (def.CharacterId()-1)*5
+	p := d.characterOffset(character) + 0xc4 + (def.CharacterId()-1)*5
 	for i := 0; i < 5; i++ {
 		if d.u8(p+i) == skill {
 			return true

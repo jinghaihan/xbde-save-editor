@@ -12,6 +12,10 @@ import (
 )
 
 const FileSize = 0x153860
+const FileSizeV10 = 0x153f30
+
+// Format 10 moves only the party, character and art records we edit.
+// Keep these base offsets relative to the original format 7 layout.
 const PartyOffset = 0x152318
 const CharacterOffset = 0x152368
 const CharacterSize = 0x138
@@ -30,16 +34,22 @@ func require(ok bool, message string) {
 }
 func Parse(b []byte) (d *Document, err error) {
 	defer catch(&err)
-	require(len(b) == FileSize, fmt.Sprintf("Expected a %d-byte game save. System saves and thumbnails are not supported.", FileSize))
+	require(len(b) == FileSize || len(b) == FileSizeV10, fmt.Sprintf("Expected a %d- or %d-byte game save. System saves and thumbnails are not supported.", FileSize, FileSizeV10))
+	version := binary.LittleEndian.Uint32(b)
+	expectedSize := FileSize
+	if version == 10 {
+		expectedSize = FileSizeV10
+	}
+	require(len(b) == expectedSize, "Save format and file size do not match.")
 	d = &Document{bytes.Clone(b)}
-	count := int(d.u8(PartyOffset + 24))
+	count := d.u8(d.partyOffset() + 24)
 	require(count >= 1 && count <= 12, "Unrecognized party layout. This save cannot be edited safely.")
 	seen := map[int]bool{}
 	for _, id := range d.Party() {
 		require(id >= 1 && id <= 27 && !seen[id], "Unrecognized character IDs in the saved party.")
 		seen[id] = true
 		if id <= 15 {
-			l := d.u32(CharacterOffset + (id-1)*CharacterSize)
+			l := d.u32(d.characterOffset(id))
 			require(l >= 1 && l <= 99, fmt.Sprintf("Character %d has an unsupported level or record layout.", id))
 		}
 	}
@@ -67,6 +77,7 @@ func (d *Document) Edit(fn func(*Document)) (err error) {
 	defer catch(&err)
 	staged := &Document{bytes.Clone(d.data)}
 	fn(staged)
+	require(d.supportedFormat() || bytes.Equal(staged.data, d.data), "Editing requires save format 7 or 10.")
 	d.data = staged.data
 	return nil
 }
@@ -75,11 +86,27 @@ func (d *Document) SHA256() string {
 	s := sha256.Sum256(d.data)
 	return strings.ToUpper(hex.EncodeToString(s[:]))
 }
-func (d *Document) Version() int { return int(d.u32(0)) }
+func (d *Document) Version() int          { return int(d.u32(0)) }
+func (d *Document) Size() int             { return len(d.data) }
+func (d *Document) supportedFormat() bool { return d.Version() == 7 || d.Version() == 10 }
+func (d *Document) recordShift() int {
+	if d.Version() == 10 {
+		return 0x3c0
+	}
+	return 0
+}
+func (d *Document) partyOffset() int { return PartyOffset + d.recordShift() }
+func (d *Document) characterOffset(id int) int {
+	return CharacterOffset + d.recordShift() + (id-1)*CharacterSize
+}
+func (d *Document) artOffset(id int) int {
+	return ArtsOffset + d.recordShift() + (id-1)*2
+}
 func (d *Document) Party() []int {
+	base := d.partyOffset()
 	ids := []int{}
-	for i := 0; i < int(d.u8(PartyOffset+24)); i++ {
-		ids = append(ids, d.u16(PartyOffset+i*2))
+	for i := 0; i < d.u8(base+24); i++ {
+		ids = append(ids, d.u16(base+i*2))
 	}
 	return ids
 }
@@ -98,9 +125,10 @@ func (d *Document) Campaign() string {
 	}
 	return "MainStory"
 }
-func (d *Document) MainSupported() bool { return d.Campaign() == "MainStory" && d.Version() == 7 }
-func (d *Document) Money() int          { return d.u32(0x151b40) }
-func (d *Document) Noponstones() int    { return d.u32(0x10) }
+func (d *Document) CampaignSupported() bool { return d.supportedFormat() && d.Campaign() != "Unknown" }
+func (d *Document) MainSupported() bool     { return d.supportedFormat() && d.Campaign() == "MainStory" }
+func (d *Document) Money() int              { return d.u32(0x151b40) }
+func (d *Document) Noponstones() int        { return d.u32(0x10) }
 func (d *Document) SetResources(money, noponstones *int) {
 	for _, x := range []struct {
 		p int

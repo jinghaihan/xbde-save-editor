@@ -168,7 +168,7 @@ func (x OwnedEquipment) Valid() bool {
 	return x.d.u8(p+0x10) == 1 && x.d.u16(p) == x.Index && x.d.u16(p+2) == equipmentType(x.Slot) && x.d.u16(p+6) == equipmentType(x.Slot) && x.d.u16(p+8) == 1 && x.Sockets() <= 3 && def != nil && def.Slot == x.Slot && (x.Slot == 0 || x.ArmorClass() == def.ArmorClass)
 }
 func (x OwnedEquipment) CanEdit() bool {
-	return x.d.Campaign() != "Unknown" && x.d.Version() == 7 && x.Valid()
+	return x.d.CampaignSupported() && x.Valid()
 }
 func (x OwnedEquipment) CanDelete() bool {
 	def := EquipmentDefinitionByID(x.ItemID())
@@ -214,7 +214,7 @@ func (d *Document) EquipmentInventory(slot int) []OwnedEquipment {
 func (d *Document) referencedEquipment(slot int) map[int]bool {
 	m := map[int]bool{}
 	for id := 1; id <= 15; id++ {
-		p := CharacterOffset + (id-1)*CharacterSize + characterField(slot)
+		p := d.characterOffset(id) + characterField(slot)
 		i := d.u16(p)
 		if i < Capacity && (d.u16(p+2) == equipmentType(slot) || contains(d.Party(), id)) {
 			m[i] = true
@@ -225,7 +225,7 @@ func (d *Document) referencedEquipment(slot int) map[int]bool {
 func (d *Document) CreatableEquipment(slot int) []EquipmentDefinition {
 	equipmentStart(slot)
 	out := []EquipmentDefinition{}
-	if d.Campaign() == "Unknown" || d.Version() != 7 {
+	if !d.CampaignSupported() {
 		return out
 	}
 	for _, def := range EquipmentDefinitions {
@@ -298,6 +298,6 @@ func (d *Document) FillEquipment(slot, character int) []OwnedEquipment {
 			defs = append(defs, def)
 		}
 	}
-	require(d.Campaign() != "Unknown" && d.Version() == 7, "Equipment inventory requires an identified format-7 save.")
+	require(d.CampaignSupported(), "Equipment inventory requires a supported save with an identified campaign.")
 	return d.createEquipmentBatch(defs)
 }

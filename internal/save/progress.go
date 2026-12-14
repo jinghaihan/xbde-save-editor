@@ -43,14 +43,14 @@ func (d *Document) Affinity(a, b int) Affinity {
 }
 func (p Affinity) Points() int { return p.d.u16(0xe00 + p.Index*2) }
 func (p Affinity) Slots(a, b int) int {
-	v := p.d.u32(CharacterOffset + (a-1)*CharacterSize + 0xa4 + (b-1)*4)
+	v := p.d.u32(p.d.characterOffset(a) + 0xa4 + (b-1)*4)
 	if v > 4 {
 		return -1
 	}
 	return v + 1
 }
 func (p Affinity) SetPoints(n int) {
-	require(p.d.MainSupported() && n >= 0 && n <= 5000, "Affinity must be 0–5,000 in main-story format 7.")
+	require(p.d.MainSupported() && n >= 0 && n <= 5000, "Affinity must be 0–5,000 in a supported main-story save.")
 	p.d.w16(0xe00+p.Index*2, n)
 	aliases := func(id int) []int {
 		if canon(id) == 3 {
@@ -61,7 +61,7 @@ func (p Affinity) SetPoints(n int) {
 	for _, a := range aliases(p.FirstID) {
 		for _, b := range aliases(p.SecondID) {
 			for _, pair := range [][2]int{{a, b}, {b, a}} {
-				pos := CharacterOffset + (pair[0]-1)*CharacterSize + 0xa4 + (pair[1]-1)*4
+				pos := p.d.characterOffset(pair[0]) + 0xa4 + (pair[1]-1)*4
 				p.d.w32(pos, max(p.d.u32(pos), min(n/1000, 4)))
 			}
 		}
@@ -91,7 +91,7 @@ func (d *Document) Region(id int) Region {
 func (r Region) Points() int { return r.d.u16(0xdf2 + r.ID*2) }
 func (r Region) Stars() int  { return min(r.Points()/2000+1, 5) }
 func (r Region) SetPoints(n int) {
-	require(r.d.MainSupported() && n >= 0 && n <= 10000, "Region affinity must be 0–10,000 in main-story format 7.")
+	require(r.d.MainSupported() && n >= 0 && n <= 10000, "Region affinity must be 0–10,000 in a supported main-story save.")
 	r.d.w16(0xdf2+r.ID*2, n)
 }
 func (r Region) SetStars(n int) {
@@ -127,7 +127,7 @@ func (a Achievement) Unmet() bool {
 	return a.Completed() && a.Def.HasCounter() && (a.Def.ConditionType == 3 && a.Progress() != a.Def.Required || a.Progress() < a.Def.Required)
 }
 func (a Achievement) Unlock() {
-	require(a.d.MainSupported(), "Achievements require main-story format 7.")
+	require(a.d.MainSupported(), "Achievements require a supported main-story save.")
 	if a.Completed() {
 		return
 	}
@@ -141,7 +141,7 @@ func (a Achievement) Unlock() {
 	a.d.setBit(0x50, 0x2838+a.Def.Id%200)
 }
 func (a Achievement) Repair() {
-	require(a.d.MainSupported(), "Achievement repair requires main-story format 7.")
+	require(a.d.MainSupported(), "Achievement repair requires a supported main-story save.")
 	if a.Unmet() {
 		a.d.w16(0xe30+2*(a.Def.Id%200), a.Def.Required)
 	}
@@ -166,7 +166,7 @@ func (d *Document) missingUpgrades() [][5]int {
 }
 func (d *Document) colonyRestriction() string {
 	if !d.MainSupported() {
-		return "Colony 6 requires main-story format 7."
+		return "Colony 6 requires a supported main-story save."
 	}
 	minlevel := 5
 	for i := 2; i <= 6; i++ {

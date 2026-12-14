@@ -44,7 +44,7 @@ type CollectionEntry struct {
 }
 
 func (e CollectionEntry) Registered() bool    { return e.d.bit(0x148d6c, 0x19e9+e.Def.Id) }
-func (d *Document) CollectionSupported() bool { return d.Campaign() != "Unknown" && d.Version() == 7 }
+func (d *Document) CollectionSupported() bool { return d.CampaignSupported() }
 func (d *Document) Collection() []CollectionEntry {
 	out := []CollectionEntry{}
 	if d.CollectionSupported() {
@@ -57,7 +57,7 @@ func (d *Document) Collection() []CollectionEntry {
 	return out
 }
 func (d *Document) CollectionIDs(page, entry int) []int {
-	require(d.CollectionSupported(), "Collectopaedia requires an identified format-7 campaign.")
+	require(d.CollectionSupported(), "Collectopaedia requires a supported save with an identified campaign.")
 	ids := []int{}
 	for _, e := range d.Collection() {
 		if (page == 0 || e.Def.MapId == page) && (entry == 0 || e.Def.Id == entry) {
@@ -75,7 +75,7 @@ type CollectionPlan struct {
 }
 
 func (d *Document) PlanCollection(ids []int) CollectionPlan {
-	require(d.CollectionSupported(), "Collectopaedia requires an identified format-7 campaign.")
+	require(d.CollectionSupported(), "Collectopaedia requires a supported save with an identified campaign.")
 	plan := CollectionPlan{[]CollectionDefinition{}, []CollectionReward{}, []int{}}
 	before, after := map[int]bool{}, map[int]bool{}
 	selected := map[int]bool{}

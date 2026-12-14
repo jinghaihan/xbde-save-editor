@@ -24,7 +24,7 @@ func (c Character) SkillTree(index int) SkillTree {
 	}
 	panic(editError("This skill tree does not belong to the selected character."))
 }
-func (t SkillTree) offset() int       { return CharacterOffset + (t.Def.CharacterId-1)*CharacterSize }
+func (t SkillTree) offset() int       { return t.d.characterOffset(t.Def.CharacterId) }
 func (t SkillTree) Progress() int     { return t.d.u32(t.offset() + 0x7c + (t.Def.Index-1)*4) }
 func (t SkillTree) LearnedCount() int { return t.d.u32(t.offset() + 0x90 + (t.Def.Index-1)*4) }
 func (t SkillTree) MinimumCount() int {
@@ -60,7 +60,7 @@ func (t SkillTree) SetLearnedCount(v int) {
 	t.d.w32(t.offset()+0x7c+(t.Def.Index-1)*4, 0)
 }
 func (t SkillTree) Unlock() {
-	require(t.d.MainSupported(), "Skill branches require main-story format 7.")
+	require(t.d.MainSupported(), "Skill branches require a supported main-story save.")
 	if f := t.Def.UnlockFlag(); f != 0 {
 		t.d.setBit(0x50, 0x2cdd+f)
 	}
@@ -125,12 +125,12 @@ func (c Character) SkillLink(source, index int) SkillLink {
 	panic(editError("This source or skill-link slot is unavailable."))
 }
 func (l SkillLink) offset() int {
-	return CharacterOffset + (l.CharacterID-1)*CharacterSize + 0xc4 + (l.SourceID-1)*5 + l.Index - 1
+	return l.d.characterOffset(l.CharacterID) + 0xc4 + (l.SourceID-1)*5 + l.Index - 1
 }
 func (l SkillLink) SkillID() int { return l.d.u8(l.offset()) }
 func (l SkillLink) Shape() int   { return LinkShapes[[2]int{l.CharacterID, l.SourceID}][l.Index-1] }
 func (l SkillLink) HighestSlot() int {
-	return l.d.u32(CharacterOffset + (l.CharacterID-1)*CharacterSize + 0xa4 + (l.SourceID-1)*4)
+	return l.d.u32(l.d.characterOffset(l.CharacterID) + 0xa4 + (l.SourceID-1)*4)
 }
 func (l SkillLink) Unlocked() bool { return l.HighestSlot() <= 4 && l.Index-1 <= l.HighestSlot() }
 func (l SkillLink) CanEdit() bool  { return l.d.MainSupported() && l.Unlocked() }

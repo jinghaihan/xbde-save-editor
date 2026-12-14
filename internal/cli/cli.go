@@ -124,7 +124,7 @@ func Run(a []string, out, stderr io.Writer) (code int) {
 		} else if d.Campaign() == "Unknown" {
 			campaign = 2
 		}
-		emit(object{"File": filepath.Base(a[1]), "Campaign": campaign, "Size": save.FileSize, "Sha256": d.SHA256(), "PartyIds": d.Party(), "Money": d.Money(), "Noponstones": d.Noponstones(), "Characters": chars})
+		emit(object{"File": filepath.Base(a[1]), "Campaign": campaign, "Size": d.Size(), "FormatVersion": d.Version(), "Sha256": d.SHA256(), "PartyIds": d.Party(), "Money": d.Money(), "Noponstones": d.Noponstones(), "Characters": chars})
 	case "arts":
 		need(a, 3)
 		items := []object{}
@@ -193,7 +193,7 @@ func Run(a []string, out, stderr io.Writer) (code int) {
 		for _, x := range d.EquipmentInventory(s) {
 			items = append(items, object{"Index": x.Index, "ItemId": x.ItemID(), "Name": x.Name(), "GemSlotCount": x.Sockets(), "ArmorClass": x.ArmorClass(), "Favorite": x.Favorite(), "IsValid": x.Valid(), "FixedGemIds": x.FixedGems(), "EquippedBy": x.EquippedBy(), "CanDelete": x.CanDelete(), "CanEditFavorite": x.CanEdit()})
 		}
-		emit(object{"Slot": save.SlotNames[s], "Capacity": save.Capacity, "Count": len(items), "Supported": d.Campaign() != "Unknown" && d.Version() == 7, "Items": items, "Catalog": d.CreatableEquipment(s)})
+		emit(object{"Slot": save.SlotNames[s], "Capacity": save.Capacity, "Count": len(items), "Supported": d.CampaignSupported(), "Items": items, "Catalog": d.CreatableEquipment(s)})
 	case "equipment":
 		need(a, 3)
 		items := []object{}

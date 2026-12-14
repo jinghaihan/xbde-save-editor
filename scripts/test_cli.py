@@ -36,6 +36,17 @@ def main() -> None:
         source = root / "bfsgame00.sav"
         output = root / "output.sav"
         source.write_bytes(original)
+        format10 = root / "format10.sav"
+        shifted = bytearray(0x153F30)
+        shifted[:0x152318] = original[:0x152318]
+        shifted[0x1526D8:0x153C20] = original[0x152318:]
+        struct.pack_into("<I", shifted, 0, 10)
+        format10.write_bytes(shifted)
+        info = json.loads(run("inspect", format10))
+        assert (info["FormatVersion"], info["Size"], info["PartyIds"]) == (10, len(shifted), [1, 2])
+        run("character", format10, format10, "1", "--ap", "4321")
+        struct.pack_into("<I", shifted, 0x152728 + 8, 4321)
+        assert format10.read_bytes() == shifted
         assert "collectopaedia" in run("--help")
         plan = json.loads(run("collectopaedia-plan", source))
         assert plan["PreviewOnly"] and plan["NewEntryCount"] == 300 and len(plan["Rewards"]) == 123

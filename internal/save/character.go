@@ -9,7 +9,7 @@ type Character struct {
 	ID int
 }
 
-func (c Character) offset() int            { return CharacterOffset + (c.ID-1)*CharacterSize }
+func (c Character) offset() int            { return c.d.characterOffset(c.ID) }
 func (c Character) Level() int             { return c.d.u32(c.offset()) }
 func (c Character) Experience() int        { return c.d.u32(c.offset() + 4) }
 func (c Character) AP() int                { return c.d.u32(c.offset() + 8) }
@@ -119,7 +119,7 @@ type Art struct {
 	Def ArtDefinition
 }
 
-func (a Art) offset() int      { return ArtsOffset + (a.Def.Id-1)*2 }
+func (a Art) offset() int      { return a.d.artOffset(a.Def.Id) }
 func (a Art) Level() int       { return a.d.u8(a.offset()) }
 func (a Art) ManualFlags() int { return a.d.u8(a.offset() + 1) }
 func (a Art) Name() string {
@@ -183,7 +183,7 @@ func (a Art) write(level int) {
 	}
 	for _, def := range ArtDefinitions {
 		if def.LinkedArtId() == a.Def.Id {
-			a.d.w8(ArtsOffset+(def.Id-1)*2, level)
+			a.d.w8(a.d.artOffset(def.Id), level)
 		}
 	}
 }

@@ -84,7 +84,7 @@ func TestUserSaves(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if len(raw) != FileSize {
+		if len(raw) != FileSize && len(raw) != FileSizeV10 {
 			continue
 		}
 		d, err := Parse(raw)
