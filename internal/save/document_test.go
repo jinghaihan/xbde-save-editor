@@ -7,7 +7,7 @@ import (
 
 func fixture(t *testing.T) *Document {
 	t.Helper()
-	d := &Document{make([]byte, FileSize)}
+	d := &Document{data: make([]byte, FileSize)}
 	d.w32(0, 7)
 	d.w8(PartyOffset+24, 2)
 	d.w16(PartyOffset, 1)

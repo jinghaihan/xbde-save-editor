@@ -711,6 +711,7 @@ def main() -> None:
 
         ambiguous = bytearray(original)
         ambiguous[0x152330] = 1
+        source = root / "ambiguous.sav"
         source.write_bytes(ambiguous)
         run("character", source, output, "1", "--coins", "1", success=False)
         run("max-arts", source, output, "1", success=False)

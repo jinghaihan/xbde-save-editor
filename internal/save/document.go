@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 )
 
@@ -23,7 +24,17 @@ const ArtsOffset = 0x1536e8
 const MaximumCurrency = 999999999
 const Capacity = 500
 
-type Document struct{ data []byte }
+type Document struct {
+	data         []byte
+	campaignHint string
+}
+
+func (d *Document) clone() *Document {
+	copy := *d
+	copy.data = d.Bytes()
+	return &copy
+}
+
 type editError string
 
 func (e editError) Error() string { return string(e) }
@@ -41,7 +52,7 @@ func Parse(b []byte) (d *Document, err error) {
 		expectedSize = FileSizeV10
 	}
 	require(len(b) == expectedSize, "Save format and file size do not match.")
-	d = &Document{bytes.Clone(b)}
+	d = &Document{data: bytes.Clone(b)}
 	count := d.u8(d.partyOffset() + 24)
 	require(count >= 1 && count <= 12, "Unrecognized party layout. This save cannot be edited safely.")
 	seen := map[int]bool{}
@@ -60,7 +71,14 @@ func Open(path string) (*Document, error) {
 	if e != nil {
 		return nil, e
 	}
-	return Parse(b)
+	d, err := Parse(b)
+	if err != nil {
+		return nil, err
+	}
+	if d.supportedFormat() && d.Campaign() == "Unknown" {
+		d.campaignHint = campaignFromFilename(path)
+	}
+	return d, nil
 }
 func catch(err *error) {
 	if p := recover(); p != nil {
@@ -75,7 +93,7 @@ func catch(err *error) {
 // Edit stages changes so a rejected batch cannot partially change the document.
 func (d *Document) Edit(fn func(*Document)) (err error) {
 	defer catch(&err)
-	staged := &Document{bytes.Clone(d.data)}
+	staged := d.clone()
 	fn(staged)
 	require(d.supportedFormat() || bytes.Equal(staged.data, d.data), "Editing requires save format 7 or 10.")
 	d.data = staged.data
@@ -110,20 +128,49 @@ func (d *Document) Party() []int {
 	}
 	return ids
 }
+
+var slotName = regexp.MustCompile(`(?i)^bfs(game|meria)[0-9]{2}a?\.sav$`)
+
+func campaignFromFilename(path string) string {
+	match := slotName.FindStringSubmatch(filepath.Base(path))
+	if match == nil {
+		return ""
+	}
+	if strings.EqualFold(match[1], "meria") {
+		return "FutureConnected"
+	}
+	return "MainStory"
+}
+
 func (d *Document) Campaign() string {
-	unknown := true
+	sharedOnly := true
 	for _, id := range d.Party() {
 		if id >= 14 {
 			return "FutureConnected"
 		}
 		if id != 1 && id != 7 {
-			unknown = false
+			sharedOnly = false
 		}
 	}
-	if unknown {
-		return "Unknown"
+	if !sharedOnly {
+		return "MainStory"
 	}
-	return "MainStory"
+	if d.supportedFormat() {
+		// Shulk and Melia appear in both campaigns. Cross-check the two fixed
+		// talent art records against Enchant, which is absent in Future Connected.
+		first, second := d.u16(d.artOffset(1)), d.u16(d.artOffset(2))
+		enchant := d.u8(d.artOffset(4))
+		switch {
+		case first == 0x0001 && second == 0x0001 && enchant >= 1 && enchant <= 10:
+			return "MainStory"
+		case first == 0x0101 && second == 0x0101 && enchant == 0:
+			return "FutureConnected"
+		}
+	}
+	if d.campaignHint != "" {
+		return d.campaignHint
+	}
+	return "Unknown"
 }
 func (d *Document) CampaignSupported() bool { return d.supportedFormat() && d.Campaign() != "Unknown" }
 func (d *Document) MainSupported() bool     { return d.supportedFormat() && d.Campaign() == "MainStory" }

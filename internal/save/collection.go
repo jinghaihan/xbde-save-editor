@@ -138,7 +138,7 @@ func (d *Document) CompleteCollection(ids []int) CollectionPlan {
 	if len(plan.NewEntries) == 0 {
 		return plan
 	}
-	staged := &Document{d.Bytes()}
+	staged := d.clone()
 	defs := []EquipmentDefinition{}
 	for _, r := range plan.Rewards {
 		if r.ItemType != 3 {
