@@ -53,10 +53,14 @@ func (a *App) View(c *ui.Context) {
 	if files := root.DroppedFiles(); len(files) > 0 {
 		a.openPath(files[0])
 	}
-	if ui.AlertDialog(c, &a.confirm, a.confirmLabel, "", a.T("Cancel"), a.T("Discard")) == 1 && a.confirmAction != nil {
-		f := a.confirmAction
+	// The last button receives initial focus and handles Enter.
+	choice := ui.AlertDialog(c, &a.confirm, a.T("DiscardQuestion"), "", a.T("Discard"), a.T("Cancel"))
+	if choice != -1 {
+		action := a.confirmAction
 		a.confirmAction = nil
-		f()
+		if choice == 0 {
+			action()
+		}
 	}
 }
 func (a *App) scroll(c *ui.Context, fn func()) {

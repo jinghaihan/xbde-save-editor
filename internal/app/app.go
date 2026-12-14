@@ -56,7 +56,6 @@ type App struct {
 	preferencesPath        string
 	languageChosen         bool
 	confirm                bool
-	confirmLabel           string
 	confirmAction          func()
 }
 
@@ -212,11 +211,30 @@ func (a *App) SaveTo(path string) error {
 	}
 	return a.Session.Save(path)
 }
-func (a *App) ask(key string, fn func()) {
+
+func (a *App) confirmDiscard(action func()) bool {
+	if a.confirm {
+		return true
+	}
+	if len(a.pending) == 0 && len(a.invalid) == 0 && (a.Session == nil || !a.Session.Changed()) {
+		return false
+	}
 	a.confirm = true
-	a.confirmLabel = a.T(key)
-	a.confirmAction = fn
+	a.confirmAction = action
+	return true
 }
+
+// MyGo also sends application quit requests through the window's close event.
+func (a *App) onClose(e *mygo.CloseEvent) {
+	if a.confirmDiscard(func() {
+		// Finish the dialog frame before closing without another close event.
+		e.Window.Update(e.Window.Destroy)
+	}) {
+		e.PreventDefault()
+		e.Window.Invalidate()
+	}
+}
+
 func (a *App) post(fn func()) {
 	if a.win != nil {
 		a.win.Update(fn)
@@ -225,11 +243,9 @@ func (a *App) post(fn func()) {
 	}
 }
 func (a *App) openPath(path string) {
-	if a.Session != nil && (a.Session.Changed() || len(a.pending) > 0) {
-		a.ask("DiscardQuestion", func() { a.loadPath(path) })
-		return
+	if !a.confirmDiscard(func() { a.loadPath(path) }) {
+		a.loadPath(path)
 	}
-	a.loadPath(path)
 }
 func (a *App) loadPath(path string) {
 	go func() {
@@ -346,6 +362,7 @@ func Run(path string) error {
 		mygo.Theme.SetSource(mygo.ThemeSystem)
 		a.dark = mygo.Theme.IsDark()
 		a.win = mygo.NewWindow(mygo.WindowOptions{Title: "XBDE Save Editor", Width: 1120, Height: 780, MinWidth: 860, MinHeight: 600, StateKey: "main", Content: ui.View(a.View)})
+		a.win.OnClose(a.onClose)
 		a.menu()
 		mygo.Theme.OnUpdated(func() { a.post(func() { a.dark = mygo.Theme.IsDark() }) })
 		if path != "" {
