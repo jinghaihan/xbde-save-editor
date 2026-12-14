@@ -713,6 +713,12 @@ def main() -> None:
         ambiguous[0x152330] = 1
         source = root / "ambiguous.sav"
         source.write_bytes(ambiguous)
+        assert json.loads(run("inspect", source))["Campaign"] == 2
+        assert json.loads(run("--campaign", "future", "inspect", source))["Campaign"] == 1
+        run("--campaign", "main", "character", source, root / "confirmed.sav", "1", "--coins", "1")
+        run("--campaign", "future", "character", source, output, "1", "--coins", "1", success=False)
+        run("--campaign", "main", "inspect", future_source, success=False)
+        run("--campaign", "invalid", "inspect", source, success=False)
         run("character", source, output, "1", "--coins", "1", success=False)
         run("max-arts", source, output, "1", success=False)
         run("max-skills", source, output, "1", success=False)

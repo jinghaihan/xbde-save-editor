@@ -434,3 +434,40 @@ func TestProgressFiltersSurviveActions(t *testing.T) {
 		}
 	}
 }
+
+func TestSelectUnconfirmedCampaign(t *testing.T) {
+	for _, campaign := range []string{"MainStory", "FutureConnected"} {
+		t.Run(campaign, func(t *testing.T) {
+			a := New()
+			raw := make([]byte, save.FileSize)
+			raw[0] = 7
+			raw[save.PartyOffset] = 1
+			raw[save.PartyOffset+24] = 1
+			raw[save.CharacterOffset] = 60
+			path := filepath.Join(t.TempDir(), "unconfirmed.sav")
+			if err := os.WriteFile(path, raw, 0600); err != nil {
+				t.Fatal(err)
+			}
+			if err := a.Load(path); err != nil {
+				t.Fatal(err)
+			}
+			tt := ui.NewTester(a.View, 1120, 780)
+			if err := tt.Click(a.T("Campaign")); err != nil {
+				t.Fatal(err)
+			}
+			if err := tt.Click(a.T(campaign)); err != nil {
+				t.Fatal(err)
+			}
+			tt.Frame()
+			if a.Save.Campaign() != campaign || a.Session.Changed() {
+				t.Fatalf("campaign %s, dirty %t", a.Save.Campaign(), a.Session.Changed())
+			}
+			if a.Save.ConfirmCampaign("MainStory") == nil {
+				t.Fatal("allowed overriding a confirmed campaign")
+			}
+			if err := a.Load(path); err != nil || !a.Save.NeedsCampaign() {
+				t.Fatal("choice survived reopen", err)
+			}
+		})
+	}
+}

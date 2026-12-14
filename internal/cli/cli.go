@@ -95,6 +95,21 @@ func Run(a []string, out, stderr io.Writer) (code int) {
 		fmt.Fprintln(out, Version)
 		return 0
 	}
+	var campaign string
+	if a[0] == "--campaign" {
+		if len(a) < 4 {
+			fail("Use --campaign main|future before the command.")
+		}
+		switch a[1] {
+		case "main":
+			campaign = "MainStory"
+		case "future":
+			campaign = "FutureConnected"
+		default:
+			fail("Expected --campaign main|future.")
+		}
+		a = a[2:]
+	}
 	if len(a) < 2 {
 		fail("Specify a save file.")
 	}
@@ -103,6 +118,11 @@ func Run(a []string, out, stderr io.Writer) (code int) {
 		fail(e.Error())
 	}
 	d := session.Document
+	if campaign != "" {
+		if err := d.ConfirmCampaign(campaign); err != nil {
+			fail(err.Error())
+		}
+	}
 	emit := func(v any) {
 		enc := json.NewEncoder(out)
 		enc.SetIndent("", "  ")

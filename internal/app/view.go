@@ -119,13 +119,32 @@ func (a *App) mainPage(c *ui.Context) {
 				}
 				a.editorForm(c, func() {
 					a.staticField(c, "FileName", file)
-					a.staticField(c, "Campaign", campaign)
+					a.campaignField(c, campaign)
 					a.staticField(c, "Characters", count)
 				})
 			})
 		})
 	})
 }
+func (a *App) campaignField(c *ui.Context, current string) {
+	if a.Save == nil || !a.Save.NeedsCampaign() {
+		a.staticField(c, "Campaign", current)
+		return
+	}
+	a.field(c, "Campaign", func() {
+		main, future := a.T("MainStory"), a.T("FutureConnected")
+		if !ui.Select(c, &current, []string{main, future}).Label(a.T("Campaign")).Changed() {
+			return
+		}
+		choice := map[string]string{main: "MainStory", future: "FutureConnected"}[current]
+		if err := a.Save.ConfirmCampaign(choice); err != nil {
+			a.Status = err.Error()
+			return
+		}
+		a.revision++
+	})
+}
+
 func rid(n int) string     { return strconv.Itoa(n) }
 func parseID(s string) int { v, _ := strconv.Atoi(s); return v }
 func (a *App) disabled(c *ui.Context, disabled bool, fn func()) {

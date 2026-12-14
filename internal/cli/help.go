@@ -2,6 +2,8 @@ package cli
 
 const Help = `XBDE Save Editor
 
+For unconfirmed saves only, put --campaign main|future before the command.
+
 inspect <save>
 copy <save> <output>
 resources <save> <output> [--money N] [--noponstones N]

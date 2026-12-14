@@ -75,7 +75,7 @@ func Open(path string) (*Document, error) {
 	if err != nil {
 		return nil, err
 	}
-	if d.supportedFormat() && d.Campaign() == "Unknown" {
+	if d.NeedsCampaign() {
 		d.campaignHint = campaignFromFilename(path)
 	}
 	return d, nil
@@ -172,6 +172,23 @@ func (d *Document) Campaign() string {
 	}
 	return "Unknown"
 }
+
+func (d *Document) NeedsCampaign() bool {
+	return d.supportedFormat() && d.Campaign() == "Unknown"
+}
+
+// ConfirmCampaign supplies a session-only choice. Never override detected data.
+func (d *Document) ConfirmCampaign(campaign string) error {
+	if !d.NeedsCampaign() {
+		return fmt.Errorf("only unconfirmed campaigns in supported saves can be selected")
+	}
+	if campaign != "MainStory" && campaign != "FutureConnected" {
+		return fmt.Errorf("invalid campaign")
+	}
+	d.campaignHint = campaign
+	return nil
+}
+
 func (d *Document) CampaignSupported() bool { return d.supportedFormat() && d.Campaign() != "Unknown" }
 func (d *Document) MainSupported() bool     { return d.supportedFormat() && d.Campaign() == "MainStory" }
 func (d *Document) Money() int              { return d.u32(0x151b40) }
