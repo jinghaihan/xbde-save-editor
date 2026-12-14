@@ -14,7 +14,7 @@ Other branches accept 0–5. Remaining SP must be below the next skill's cost an
 cannot be edited on a completed branch. Existing higher SP is retained on load
 and unrelated edits. Invalid drafts prevent saving instead of being silently
 clamped. Future Connected does not have skill trees; its records are read-only.
-All skill edits require an identified main-story format-7 save.
+All skill edits require an identified main-story save in format 7 or 10.
 
 ## Hidden-branch unlocking
 

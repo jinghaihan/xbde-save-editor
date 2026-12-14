@@ -6,7 +6,7 @@ upgrades of all four facilities and their shared overall level, without spending
 money or materials. It does not recruit residents or force development/population
 to a fixed total.
 
-The operation requires an identified main-story format-7 save and at least one
+The operation requires an identified main-story save in format 7 or 10 and at least one
 facility already upgraded in-game. It does not start the reconstruction quest or
 bypass the initial story prerequisites. Future Connected and ambiguous campaigns
 do not expose this card. Unverified formats and invalid levels/linked states are

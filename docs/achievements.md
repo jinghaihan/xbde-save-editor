@@ -41,7 +41,7 @@ and format-version-7 game saves. Addresses are relative to the executable image.
 
 ## Editing rules
 
-Only confirmed main-story saves with format version 7 are editable. Future
+Only confirmed main-story saves with format version 7 or 10 are editable. Future
 Connected does not use these achievements; its zeroed records are not shown as
 200 missing achievements. Unconfirmed campaigns and unverified versions are protected.
 

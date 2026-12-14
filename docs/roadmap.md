@@ -11,7 +11,7 @@ Each feature is committed separately with core tests and matching CLI support.
 - [x] Characters: linked current level/EXP editing with verified highest-level bookkeeping.
 - [x] Arts: verified levels, single/character-wide maximum and CLI support.
 - [x] Arts: ordinary level-based learning and single/character-wide/global learning and maximum, with protected story/quest arts and matching CLI support.
-- [x] Arts: isolated Mind Blast/Final Cross learning in main-story format-7 saves, leaving events, quests and palettes unchanged; Monado story permissions remain protected.
+- [x] Arts: isolated Mind Blast/Final Cross learning in main-story saves in formats 7 and 10, leaving events, quests and palettes unchanged; Monado story permissions remain protected.
 - [ ] Arts: in-game verification of newly learned event arts.
 - [x] Skills: inspect hidden-tree unlocks, edit learned count/remaining SP and maximize unlocked trees, with CLI support.
 - [x] Skills: single hidden-branch unlocking and selected-character/party-wide unlock-and-learn operations, with native shared-Fiora flags, format protections and matching CLI support.

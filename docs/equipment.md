@@ -21,7 +21,8 @@ of `0x30` bytes:
 | Legs | `+0x20` | `0x1B210` | 7 |
 | Feet | `+0x24` | `0x20FD0` | 8 |
 
-Character records begin at `0x152368`, with stride `0x138`. Appearance fields
+Character records begin at `0x152368` in format 7 and `0x152728` in format 10.
+Both use a stride of `0x138`. Appearance fields
 are not edited. Unrecognized references remain visible for inspection rather
 than being silently replaced.
 
@@ -82,7 +83,7 @@ The joined-character selector scopes the creation catalog and the missing-item
 batch to that character and the current bank, not the inventory search results.
 Ownership does not bypass medium/heavy armor skills when equipping an item.
 
-Creation requires an identified campaign and format version 7. Each new record
+Creation requires an identified campaign and format version 7 or 10. Each new record
 stores its index/type, global item ID, quantity one, presence one and a unique
 acquisition serial. Its armor class, declared socket count and built-in gems come
 from the original weapon/armor tables. Normal gem references start empty; neither

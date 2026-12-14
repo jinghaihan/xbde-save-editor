@@ -72,7 +72,7 @@ XbdeEditor.Cli repair-all-achievement-counters bfsgame00.sav edited.sav
 ```
 
 Inspection reports support status, flags, conditions, rewards and cumulative
-counters. Unlocking requires a confirmed main-story save with format version 7,
+counters. Unlocking requires a confirmed main-story save with format version 7 or 10,
 and does not add party EXP or change quests. ID 7 is the 5,000-enemy achievement.
 Counter repair only corrects unmet counters on already-unlocked achievements.
 It leaves incomplete achievements, completion flags, satisfied counters and event
@@ -127,7 +127,13 @@ XbdeEditor.Cli max-items bfsgame00.sav edited.sav Materials
 XbdeEditor.Cli delete-item bfsgame00.sav edited.sav Materials 0
 ```
 
-`inspect` prints JSON containing campaign, resources and joined characters,
+`inspect` reports `FormatVersion`, byte size and `Campaign` (0 for Main Story,
+1 for Future Connected, 2 for unconfirmed). Only for an unconfirmed save,
+prefix a command with `--campaign main` or `--campaign future`. For example,
+`XbdeEditor.Cli --campaign main inspect copy.sav` selects Main Story for
+that invocation. It cannot override an identified campaign.
+
+The JSON also includes resources and joined characters,
 including their IDs and Expert Mode records. Character IDs in CLI commands
 are the IDs returned by inspection, not the zero-based storage indices.
 
@@ -160,7 +166,7 @@ as JSON. `art --level` sets a learned art's level; `max-art` maximizes one art;
 `max-arts` maximizes all learned, upgradeable arts for that character, independent
 of GUI search filters. Ordinary arts grant the required manual permission without
 spending AP. Mind Blast (118) and Final Cross (143) can be learned in main-story
-format-7 saves through `learn-art`, `learn-max-arts` or `learn-max-all-arts`, without
+saves in formats 7 and 10 through `learn-art`, `learn-max-arts` or `learn-max-all-arts`, without
 completing their source events or changing palettes. Monado arts retain their
 story permission; missing Monado arts and fixed Talent Arts stay protected.
 Melia's discharge levels follow their summon arts. See the
@@ -178,7 +184,7 @@ remaining SP in already-unlocked trees, skipping locked hidden trees.
 `unlock-max-skills` and `unlock-max-all-skills` also unlock hidden branches before
 learning all five skills and resetting SP. None of these commands completes the
 associated quests or changes skill links. Skill edits require main-story format
-version 7; Future Connected and unconfirmed formats are rejected.
+version 7 or 10. Future Connected and unconfirmed formats are rejected.
 Existing unusual values remain intact unless explicitly normalized. See
 [skill validation](docs/skills.md).
 
@@ -254,7 +260,7 @@ character references remain untouched. Insufficient space or serial overflow
 rejects the whole batch before writing. Repeating the command adds nothing.
 Dummy and story-protected weapons are excluded. Deletion rejects malformed or
 referenced records, including inactive-character references, and never shifts
-indices. Both campaigns require format version 7; unconfirmed campaigns reject
+indices. Both campaigns require format version 7 or 10. Unconfirmed campaigns reject
 mutations. See [equipment validation](docs/equipment.md).
 
 ## Character affinity
@@ -298,6 +304,6 @@ Points accept 0–10,000. Stars accept 1–5: changing a rating sets its minimum
 points (0, 2,000, 4,000, 6,000 or 8,000). Selecting the current rating preserves
 points within that tier. Maximum commands set 10,000, not just the five-star
 minimum. The inspection command returns points, stars and editability as JSON.
-Only identified main-story saves with format version 7 permit writes. Region
+Only identified main-story saves with format version 7 or 10 permit writes. Region
 edits leave character affinity, NPC relationships, quests and achievements alone.
 See [region validation](docs/region-affinity.md).

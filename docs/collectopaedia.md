@@ -16,7 +16,7 @@ The catalog contains 300 main-story entries (IDs 1–300, 21 map pages) and 28
 Future Connected entries (IDs 319–346, two map pages). IDs 301–318 are excluded
 placeholder rows. Native bounds also admit 347–349, but the extracted table does
 not define those IDs. They are not exposed. Unknown campaigns and save formats
-other than version 7 return an unsupported, empty inspection result.
+other than 7 and 10 return an unsupported, empty inspection result.
 
 Item IDs are joined through actual `ITM_itemlist` references, not calculated from
 Collectopaedia IDs. In particular, Future Connected entry 319 references global

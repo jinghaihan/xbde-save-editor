@@ -1,6 +1,7 @@
 # Arts validation
 
-The 188 saved art records occupy `0x1536E8–0x15385F`, two bytes each, indexed
+The 188 saved art records occupy `0x1536E8–0x15385F` in format 7 and
+`0x153AA8–0x153C1F` in format 10. Each record is two bytes long, indexed
 by art ID minus one. The first byte is the learned level (zero means unlearned).
 The second byte contains cumulative manual flags: `1`, `3`, `7` permit levels
 7, 10, 12 respectively; no flag permits level 4. Unrelated flag bits are preserved.
@@ -31,7 +32,7 @@ The extracted `pc_arts.get_type` distinguishes level-based learning (`1`) from
 event-based learning (`2`); `get_lv` records the normal acquisition level. The
 editor can learn ordinary level-based arts before that level, without raising the
 character's level. Talent and Monado arts are excluded from direct learning.
-In main-story format-7 saves, Mind Blast (118) and Final Cross (143) can also be
+In main-story saves in formats 7 and 10, Mind Blast (118) and Final Cross (143) can also be
 learned directly without marking associated events or quests complete. Missing
 Monado arts remain protected, as their story/manual permission is separate.
 Future Connected and unverified formats do not permit event-art learning.

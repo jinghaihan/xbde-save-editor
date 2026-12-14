@@ -5,7 +5,7 @@ linked points and stars; the bulk action sets all five regions to 10,000 points.
 Selecting a different star rating sets the minimum for that tier. Selecting the
 existing rating preserves its points. Five stars begin at 8,000, below the cap.
 
-Only identified main-story saves with format version 7 permit writes. Future
+Only identified main-story saves with format version 7 or 10 permit writes. Future
 Connected and ambiguous campaigns do not expose these records. Unverified
 main-story formats show read-only values. Existing unusual values remain intact
 on inspection; explicit point edits must satisfy the native range.

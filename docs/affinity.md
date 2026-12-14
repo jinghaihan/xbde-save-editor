@@ -34,7 +34,7 @@ The checks use local NSO build `7E1DF8E08D60544BBDCA1E333C153C97`:
   change flags or award achievement progress. Those occur on other gain paths.
   The editor does not simulate them or write their state.
 
-Main-story format version 7 is required for writes. Future Connected must be
+Writes require a main-story save in format 7 or 10. Future Connected must be
 protected explicitly: the native getter still maps Shulk–Melia to a pair index,
 even though this campaign does not use ordinary character affinity.
 
