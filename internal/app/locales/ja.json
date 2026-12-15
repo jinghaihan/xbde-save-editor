@@ -99,5 +99,16 @@
   "AchievementsUnavailable": "このストーリーまたはセーブ形式では実績を編集できません。",
   "AchievementUnmetCounterFilter": "解除済み・回数未達",
   "AchievementUnmetCounter": "解除済み（回数未達）",
-  "AchievementCountHint": "達成フラグが設定された数です。累計回数は別に確認します。"
+  "AchievementCountHint": "達成フラグが設定された数です。累計回数は別に確認します。",
+  "EquipmentAppearances": "装備の外見（全キャラクター）",
+  "SystemSave": "システム",
+  "CurrentSave": "現在のセーブ",
+  "UnlockAppearances": "すべての外見を解放",
+  "SyncAppearances": "現在のセーブに同期",
+  "AppearancesComplete": "すべて解放済み",
+  "SystemSaveRequired": "有効な bfssystem.sav を同じフォルダーに置き、セーブデータを開き直してください。",
+  "SaveBeforeUnlock": "先に他の変更を保存してください。",
+  "AppearanceConfirmation": "両方のセーブデータをバックアップし、すぐに {0} を更新します。全キャラクターの外見を解放します。現在のコーディネートは変わりません。",
+  "BackupAndSave": "バックアップして保存",
+  "AppearanceBackup": "外見を保存しました。元のファイルは同じフォルダー内の {0} にあります。"
 }

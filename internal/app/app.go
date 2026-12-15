@@ -57,6 +57,7 @@ type App struct {
 	languageChosen         bool
 	confirm                bool
 	confirmAction          func()
+	confirmAppearances     bool
 }
 
 func New() *App {
@@ -110,6 +111,7 @@ func (a *App) Load(path string) error {
 	a.pendingOrder = nil
 	a.focusedInput = ""
 	a.inventoryDialog = nil
+	a.confirmAppearances = false
 	a.numbers = map[string]*float64{}
 	a.choices = map[string]*string{}
 	a.flags = map[string]*bool{}

@@ -99,5 +99,16 @@
   "AchievementsUnavailable": "Les succès ne sont pas modifiables pour cette campagne ou ce format de sauvegarde.",
   "AchievementUnmetCounterFilter": "Débloqués, compteur insuffisant",
   "AchievementUnmetCounter": "Débloqué (compteur insuffisant)",
-  "AchievementCountHint": "Nombre d’indicateurs de réussite activés ; les compteurs sont vérifiés séparément."
+  "AchievementCountHint": "Nombre d’indicateurs de réussite activés ; les compteurs sont vérifiés séparément.",
+  "EquipmentAppearances": "Apparences (tous les personnages)",
+  "SystemSave": "Système",
+  "CurrentSave": "Sauvegarde",
+  "UnlockAppearances": "Tout débloquer",
+  "SyncAppearances": "Synchroniser la sauvegarde",
+  "AppearancesComplete": "Tout est débloqué",
+  "SystemSaveRequired": "Placez un fichier bfssystem.sav valide à côté de la sauvegarde et rouvrez-la.",
+  "SaveBeforeUnlock": "Enregistrez les autres modifications avant de débloquer les apparences.",
+  "AppearanceConfirmation": "Les deux fichiers seront copiés avant la mise à jour immédiate de {0}. Les apparences seront débloquées pour tous les personnages sans changer leurs tenues.",
+  "BackupAndSave": "Copier et enregistrer",
+  "AppearanceBackup": "Apparences enregistrées. Les originaux sont dans le sous-dossier {0} de la sauvegarde."
 }

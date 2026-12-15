@@ -47,6 +47,7 @@ func (a *App) View(c *ui.Context) {
 		}
 	})
 	a.inventoryDialogView(c)
+	a.appearanceDialog(c)
 	if a.Save != nil && len(a.pending) > 0 && (a.focusedInput == "" || prev != "" && prev != a.focusedInput) {
 		a.ApplyPending("")
 	}
@@ -376,7 +377,8 @@ func (a *App) characterLinks(c *ui.Context, id int) {
 	})
 }
 func (a *App) characterEquipment(c *ui.Context, id int) {
-	a.tiles(c, len(save.SlotNames), func(slot int) {
+	a.equipmentAppearances(c)
+	a.equipmentTiles(c, func(slot int) {
 		name := save.SlotNames[slot]
 		x := a.Save.Character(id).Equipment(slot)
 		key := fmt.Sprintf("equip/%d/%d", id, slot)
@@ -423,6 +425,17 @@ func (a *App) characterEquipment(c *ui.Context, id int) {
 	})
 }
 
+func (a *App) equipmentTiles(c *ui.Context, draw func(int)) {
+	// Long localized socket labels need room beside the equipment picker.
+	if width, _ := c.Size(); width < 1060 {
+		for i := range save.SlotNames {
+			ui.Column(c.Key(i)).MinWidth(0).Children(func() { draw(i) })
+		}
+		return
+	}
+	a.tiles(c, len(save.SlotNames), draw)
+}
+
 func (a *App) tiles(c *ui.Context, n int, fn func(int)) {
 	for start := 0; start < n; start += 2 {
 		ui.Row(c.Key(start)).Gap(12).AlignItems(ui.Start).Children(func() {
@@ -465,7 +478,7 @@ func (a *App) emptyCharacter(c *ui.Context, tab int) {
 			a.section(c, "Skills", func() { emptyNumber("LearnedSkills"); emptyNumber("SkillProgress") })
 		})
 	case 3:
-		a.tiles(c, 6, func(i int) {
+		a.equipmentTiles(c, func(i int) {
 			a.section(c, save.SlotNames[i], func() { s := ""; a.combo(c, "Equipment", "emptyEquipment/"+rid(i), &s, nil) })
 		})
 	case 4:

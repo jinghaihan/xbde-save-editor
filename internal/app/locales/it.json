@@ -99,5 +99,16 @@
   "AchievementsUnavailable": "Gli obiettivi non sono modificabili per questa campagna o formato di salvataggio.",
   "AchievementUnmetCounterFilter": "Sbloccati, contatore insufficiente",
   "AchievementUnmetCounter": "Sbloccato (contatore insufficiente)",
-  "AchievementCountHint": "Numero di indicatori di completamento attivi; i contatori vengono verificati separatamente."
+  "AchievementCountHint": "Numero di indicatori di completamento attivi; i contatori vengono verificati separatamente.",
+  "EquipmentAppearances": "Aspetti (tutti i personaggi)",
+  "SystemSave": "Sistema",
+  "CurrentSave": "Salvataggio",
+  "UnlockAppearances": "Sblocca tutti gli aspetti",
+  "SyncAppearances": "Sincronizza il salvataggio",
+  "AppearancesComplete": "Tutti sbloccati",
+  "SystemSaveRequired": "Metti un file bfssystem.sav valido accanto al salvataggio e riaprilo.",
+  "SaveBeforeUnlock": "Salva prima le altre modifiche.",
+  "AppearanceConfirmation": "Verrà creata una copia di entrambi i file e {0} verrà aggiornato subito. Gli aspetti saranno sbloccati per tutti i personaggi senza cambiare gli abiti attuali.",
+  "BackupAndSave": "Crea copia e salva",
+  "AppearanceBackup": "Aspetti salvati. Gli originali si trovano nella sottocartella {0} accanto al salvataggio."
 }

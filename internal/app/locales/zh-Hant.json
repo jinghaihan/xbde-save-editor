@@ -99,5 +99,16 @@
   "AchievementsUnavailable": "此篇章或存檔格式不支援成就編輯。",
   "AchievementUnmetCounterFilter": "已解鎖但計數未達標",
   "AchievementUnmetCounter": "已解鎖（計數未達標）",
-  "AchievementCountHint": "已設定完成標記的數量；累計計數另外核對。"
+  "AchievementCountHint": "已設定完成標記的數量；累計計數另外核對。",
+  "EquipmentAppearances": "裝備外觀（所有角色）",
+  "SystemSave": "系統存檔",
+  "CurrentSave": "目前存檔",
+  "UnlockAppearances": "解鎖全部外觀",
+  "SyncAppearances": "同步至目前存檔",
+  "AppearancesComplete": "已全部解鎖",
+  "SystemSaveRequired": "請將有效的 bfssystem.sav 放在存檔資料夾中，然後重新開啟存檔。",
+  "SaveBeforeUnlock": "請先儲存其他變更，再解鎖外觀。",
+  "AppearanceConfirmation": "將備份兩份存檔並立即更新 {0}。解鎖範圍包含所有角色，不會改變目前穿搭。",
+  "BackupAndSave": "備份並儲存",
+  "AppearanceBackup": "外觀已儲存。原始存檔已備份至同目錄的 {0} 資料夾。"
 }

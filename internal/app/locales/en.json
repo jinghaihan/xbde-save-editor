@@ -99,5 +99,16 @@
   "AchievementsUnavailable": "Achievements are unavailable for this campaign or save format.",
   "AchievementUnmetCounterFilter": "Unlocked, counter unmet",
   "AchievementUnmetCounter": "Unlocked (counter unmet)",
-  "AchievementCountHint": "Number of completion flags set; counters are checked separately."
+  "AchievementCountHint": "Number of completion flags set; counters are checked separately.",
+  "EquipmentAppearances": "Equipment appearances (all characters)",
+  "SystemSave": "System",
+  "CurrentSave": "Current save",
+  "UnlockAppearances": "Unlock all appearances",
+  "SyncAppearances": "Sync to current save",
+  "AppearancesComplete": "All unlocked",
+  "SystemSaveRequired": "Place a valid bfssystem.sav next to this save and reopen it.",
+  "SaveBeforeUnlock": "Save your other changes before unlocking appearances.",
+  "AppearanceConfirmation": "This will back up both saves and immediately update {0}. All characters will gain their appearances and keep their current outfits.",
+  "BackupAndSave": "Back up and save",
+  "AppearanceBackup": "Appearances saved. Both originals are in {0} next to your save."
 }

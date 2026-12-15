@@ -19,6 +19,8 @@ Each feature is committed separately with core tests and matching CLI support.
 - [x] Skills: source-group skill-link editing with verified shapes, saved unlock indices, learned-skill, story-availability and coin-budget validation, plus matching CLI support.
 - [x] Equipment: resolve equipped inventory items, inspect fixed gems and fit/remove owned normal gems, with CLI support.
 - [x] Equipment: validated owned weapon/armor switching with character and armor-skill restrictions, preserving gems and protecting story weapons.
+- [x] Equipment: unlock appearances across characters with backups of both saves.
+- [ ] Verify appearance unlocks in-game after saving and reloading.
 - [x] Items: normal gem effect/rank/strength editing, decoded labels, validated ranges and CLI support.
 - [x] Items: normal gem creation/deletion and collectable/material/manual quantity, favorite, add/delete and bulk maximum editing, with CLI support.
 - [x] Items: weapon/armor inventory creation, per-character/per-bank missing-equipment filling, favorite flags and protected deletion, with matching CLI support.
@@ -35,7 +37,7 @@ Each feature is committed separately with core tests and matching CLI support.
 
 Prioritize grind reduction, bulk edits and actions that are difficult or unavailable
 in-game. Basic party sorting is intentionally excluded; it adds little value to
-a save editor and does not justify another panel. Cosmetic appearance changes and ordinary menu settings, including
+a save editor and does not justify another panel. Changing the current outfit and ordinary menu settings, including
 the Expert Mode enabled switch, are also excluded. Direct level and reserve EXP
 editing remain available for progression changes without grinding.
 

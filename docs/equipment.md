@@ -5,6 +5,32 @@ scroll area. Equipment names and gem names currently use English game catalogs;
 interface labels support all nine languages.
 
 
+## Appearance unlocks
+
+The desktop editor reads the matching `bfssystem.sav` (format 5, 1,688 bytes)
+beside the open format 7 or 10 save. The appearance menu uses the system flags.
+The current save records unlocks separately. The counts cover all characters
+even when the selected party member changes.
+
+The [weapon](https://xenobladedata.github.io/xb1de/bdat/bdat_common/MNU_StyleWeaponPc01.html)
+and [armor](https://xenobladedata.github.io/xb1de/bdat/bdat_common/MNU_StyleArmorPc01.html)
+tables for PCs 01–08, 14 and 15 give 116 weapon and 1,361 armor entries.
+Include each named row with a nonzero final index. For armor include only
+the slots marked 1 in the five slot columns. Each resulting mask bit is
+`row ID - 1` in its slot.
+
+For PCs 01–08 use blocks 0–7. PCs 14 and 15 use blocks 10 and 9 respectively.
+Add the slot offset (0, 30, 90, 150, 210 or 270 in equipment order) and
+`row ID - 1` to `block × 330` to obtain index `i`. Set only bit `2 × (i % 4)`
+at `base + i / 4` using integer division. The system base is `0x164` and
+the game base is `0x1494C0`. Preserve the upper flag, unused rows and outfits.
+
+Save other changes first. Confirmation immediately backs up both originals
+beside the save, then replaces only files with missing flags. If replacing the
+second file fails, the editor attempts to restore the first. To recover from an
+interrupted operation, close the game and restore both files from the same
+`xbde-backup-*` directory. Ordinary Save and Save As do not sync unlocks.
+
 ## Inventory references
 
 Character equipment fields contain a zero-based inventory index plus an item
@@ -154,6 +180,7 @@ records, rejected edits and exact restoration when switching back. Every offered
 equipment choice in all supplied saves is exercised on an in-memory copy, with
 all bytes outside the character reference required to remain identical.
 
-Story-weapon switching and appearance editing are not implemented.
+Story-weapon switching and changing the currently worn outfit are not implemented.
+Appearance unlocks still need in-game verification.
 In-game loading of newly created equipment still needs user verification; lossless
 round trips and isolated byte changes are not proof of every gameplay rule.
