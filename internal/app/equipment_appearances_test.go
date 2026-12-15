@@ -1,26 +1,22 @@
 package app
 
 import (
-	"bytes"
+	"github.com/egoist/mygo/ui"
+	"github.com/jinghaihan/xbde-save-editor/internal/save"
 	"os"
 	"path/filepath"
 	"testing"
-
-	"github.com/egoist/mygo/ui"
 )
 
-func TestEquipmentAppearanceConfirmation(t *testing.T) {
-	// Always use an isolated copy, even when a real fixture directory is set.
+func TestAppearanceScope(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "bfsgame00.sav")
-	systemPath := filepath.Join(dir, "bfssystem.sav")
-	game := fixture(t).Save.Bytes()
 	system := make([]byte, 1688)
 	system[0] = 5
-	if err := os.WriteFile(path, game, 0600); err != nil {
+	if err := os.WriteFile(path, fixture(t).Save.Bytes(), 0600); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(systemPath, system, 0600); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "bfssystem.sav"), system, 0600); err != nil {
 		t.Fatal(err)
 	}
 	a := New()
@@ -28,59 +24,51 @@ func TestEquipmentAppearanceConfirmation(t *testing.T) {
 		t.Fatal(err)
 	}
 	a.Page = 1
-	tt := ui.NewTester(a.View, 860, 600)
-	for tab := range 5 {
-		*a.tab("characterTabs") = tab
-		tt.Frame()
-		bar, found := tt.AccessByRole(ui.RoleGroup, a.T("EquipmentAppearances"))
-		list, listed := tt.AccessByRole(ui.RoleGroup, a.T("Characters"))
-		if !found || !listed || bar.Bounds.Y+bar.Bounds.H > list.Bounds.Y || bar.Bounds.X != list.Bounds.X || bar.Bounds.W <= list.Bounds.W {
-			t.Fatalf("tab %d: expected the shared bar above both columns, got bar %+v and list %+v", tab, bar.Bounds, list.Bounds)
-		}
-	}
+	*a.tab("characterTabs") = 4
+	tt := ui.NewTester(a.View, 1120, 780)
+	tt.Frame()
 	click := func(label string) {
 		t.Helper()
-		if err := tt.Click(a.T(label)); err != nil {
+		if err := tt.Click(label); err != nil {
 			t.Fatal(err)
 		}
 		tt.Frame()
 	}
-	click("UnlockAppearances")
-	if !a.confirmAppearances || !tt.Focused(a.T("Cancel")) {
-		t.Fatal("confirmation must default to cancel")
+	count := func(id, n int) {
+		t.Helper()
+		p, ok := a.Session.Appearances(save.CharacterAppearances(id))
+		if !ok || p.System != n || p.Current != n {
+			t.Fatal(id, p, a.Status)
+		}
+	}
+	click("Unlock Shulk · Weapon · Monado I")
+	if a.appearancePrompt == nil || !tt.Focused(a.T("Cancel")) {
+		t.Fatal("expected Cancel by default")
 	}
 	tt.Key(0, ui.KeyEnter)
 	tt.Frame()
-	if a.confirmAppearances {
-		t.Fatal("dialog still open")
-	}
-	for f, want := range map[string][]byte{path: game, systemPath: system} {
-		if got, err := os.ReadFile(f); err != nil || !bytes.Equal(got, want) {
-			t.Fatal("cancel changed", f, err)
-		}
-	}
-	click("UnlockAppearances")
-	click("BackupAndSave")
-	if p, ok := a.Session.Appearances(); !ok || p.System != 1477 || p.Current != 1477 || a.confirmAppearances {
-		t.Fatal(a.Status, p)
-	}
-	if err := os.WriteFile(path, game, 0600); err != nil {
-		t.Fatal(err)
-	}
-	if err := a.Load(path); err != nil {
-		t.Fatal(err)
-	}
+	count(1, 0)
+	click("Unlock Shulk · Weapon · Monado I")
+	click(a.T("BackupAndSave"))
+	count(1, 1)
+	count(2, 0)
+	a.appearanceFilters = appearanceFilters{query: "orion type i", slot: 3, lockedOnly: true}
 	tt.Frame()
-	info, err := os.Stat(systemPath)
-	if err != nil {
-		t.Fatal(err)
+	one := "Unlock Shulk · Torso · Orion Type I"
+	if _, ok := tt.AccessByRole(ui.RoleButton, "Unlock Shulk · Head · Orion Type I"); ok {
+		t.Fatal("wrong slot")
 	}
-	click("SyncAppearances")
-	click("BackupAndSave")
-	if p, _ := a.Session.Appearances(); p.Current != 1477 {
-		t.Fatal("sync failed", a.Status)
+	click(one)
+	click(a.T("BackupAndSave"))
+	count(1, 2)
+	if _, ok := tt.AccessByRole(ui.RoleButton, one); ok {
+		t.Fatal("unlocked row still selectable")
 	}
-	if after, err := os.Stat(systemPath); err != nil || !os.SameFile(info, after) {
-		t.Fatal("rewrote a complete system save", err)
-	}
+	click("Unlock all for Shulk")
+	click(a.T("BackupAndSave"))
+	count(1, 228)
+	count(2, 0)
+	click(a.T("UnlockAllAppearances"))
+	click(a.T("BackupAndSave"))
+	count(2, 215)
 }

@@ -7,6 +7,7 @@ import (
 	"math/bits"
 	"os"
 	"path/filepath"
+	"slices"
 )
 
 const (
@@ -15,36 +16,75 @@ const (
 	gameLooks   = 0x1494c0
 )
 
-// MNU_StyleWeaponPcXX and MNU_StyleArmorPcXX. Bit (row ID - 1) selects
-// named styles with a model and an applicable slot. Never fill unused rows.
-var appearanceMask = func() [908]byte {
-	// Indexed by save block, not party order. Block 8 is unused.
-	rows := [11][6]uint64{
-		// Weapon, head, body, arms, waist, feet
-		0:  {0xfff, 0x39ffffffffff, 0x3ffff3ffffff, 0x3ffff3ffffff, 0x39fff3ffffff, 0x39fff3ffffff},
-		1:  {0x3ffff, 0x1ffffffffff, 0x1fff3ffffff, 0x1fff3ffffff, 0x1fff3ffffff, 0x1fff3ffffff},
-		2:  {0x1, 0xdf, 0x3f, 0x3f, 0x3f, 0x3f},
-		3:  {0xffff, 0x1ffffffffff, 0x1fff3ffffff, 0x1fff3ffffff, 0x1fff3ffffff, 0x1fff3ffffff},
-		4:  {0x7fff, 0x1ffffffffff, 0x3fff3ffffff, 0x1fff3ffffff, 0x3fff3ffffff, 0x3fff3ffffff},
-		5:  {0x3ffff, 0x1ffffffffff, 0x1fff3ffffff, 0x1fff3ffffff, 0x1fff3ffffff, 0},
-		6:  {0x1ffff, 0xffffffffffff, 0x39fff3ffffff, 0x39fff3ffffff, 0x39fff3ffffff, 0x39fff3ffffff},
-		7:  {0x1fff, 0x3d7c83ffff, 0x3d78000fff, 0x3d781fffff, 0x3d7803ffff, 0x2bb6db6db},
-		9:  {0x7, 0, 0xf, 0, 0xf, 0}, // PC15
-		10: {0x7, 0, 0xf, 0, 0xf, 0}, // PC14
+// Only named styles with a model and a valid slot are selectable. Appearance
+// IDs are local to a character and slot, even when display names coincide.
+type Appearance struct {
+	CharacterID, Slot int
+	Name              string
+	index             int
+}
+
+type AppearanceSelection struct {
+	items []Appearance
+}
+
+func (a Appearance) Only() AppearanceSelection {
+	if !slices.Contains(allStyles.items, a) {
+		return AppearanceSelection{}
 	}
+	return AppearanceSelection{[]Appearance{a}}
+}
+
+var allStyles = func() AppearanceSelection {
+	var styles []Appearance
 	offsets := [...]int{0, 30, 90, 150, 210, 270}
-	var mask [908]byte
-	for block, slots := range rows {
-		for slot, styles := range slots {
-			for ; styles != 0; styles &= styles - 1 {
-				index := block*330 + offsets[slot] + bits.TrailingZeros64(styles)
-				// Only the low bit of each two-bit record is the unlock flag.
-				mask[index/4] |= 1 << (2 * (index % 4))
+	blocks := map[int]int{1: 0, 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 6, 8: 7, 14: 10, 15: 9}
+	seen := map[int]bool{}
+	for _, fields := range rows("appearances") {
+		pc, row := number(fields[0]), number(fields[1])
+		block, ok := blocks[pc]
+		for _, part := range fields[2] {
+			slot := int(part - '0')
+			if !ok || slot < 0 || slot >= len(offsets) || row < 1 || row > 60 || slot == 0 && row > 30 {
+				panic("invalid appearance catalog row")
 			}
+			index := block*330 + offsets[slot] + row - 1
+			if seen[index] {
+				panic("duplicate appearance")
+			}
+			seen[index] = true
+			styles = append(styles, Appearance{pc, slot, fields[3], index})
 		}
 	}
-	return mask
+	return AppearanceSelection{styles}
 }()
+
+func AllAppearances() AppearanceSelection { return allStyles }
+
+func CharacterAppearances(id int) AppearanceSelection {
+	var out AppearanceSelection
+	for _, item := range allStyles.items {
+		if item.CharacterID == id {
+			out.items = append(out.items, item)
+		}
+	}
+	return out
+}
+
+func (sel AppearanceSelection) Items() []Appearance { return slices.Clone(sel.items) }
+
+func (sel AppearanceSelection) mask() [908]byte {
+	var mask [908]byte
+	for _, item := range sel.items {
+		// Only the low bit of each two-bit record is the unlock flag.
+		mask[item.index/4] |= 1 << (2 * (item.index % 4))
+	}
+	return mask
+}
+
+func (s *Session) AppearanceUnlocked(item Appearance) bool {
+	return s.system != nil && s.system[systemLooks+item.index/4]&(1<<(2*(item.index%4))) != 0
+}
 
 func readSystemSave(dir string) []byte {
 	path := filepath.Join(dir, systemName)
@@ -63,12 +103,12 @@ type AppearanceProgress struct {
 	System, Current, Total int
 }
 
-func (s *Session) Appearances() (AppearanceProgress, bool) {
+func (s *Session) Appearances(sel AppearanceSelection) (AppearanceProgress, bool) {
 	var p AppearanceProgress
-	if s.system == nil || !s.Document.CampaignSupported() {
+	if len(sel.items) == 0 || s.system == nil || !s.Document.CampaignSupported() {
 		return p, false
 	}
-	for i, mask := range appearanceMask {
+	for i, mask := range sel.mask() {
 		p.Total += bits.OnesCount8(mask)
 		p.System += bits.OnesCount8(s.system[systemLooks+i] & mask)
 		p.Current += bits.OnesCount8(s.original[gameLooks+i] & mask)
@@ -78,8 +118,8 @@ func (s *Session) Appearances() (AppearanceProgress, bool) {
 
 // UnlockAppearances is a separate, confirmed operation. Ordinary Save and
 // Save As never write the shared unlocks or silently commit other edits.
-func (s *Session) UnlockAppearances() (string, error) {
-	p, ok := s.Appearances()
+func (s *Session) UnlockAppearances(sel AppearanceSelection) (string, error) {
+	p, ok := s.Appearances(sel)
 	if !ok || s.Changed() {
 		return "", fmt.Errorf("open a supported save alongside %s and save pending edits first", systemName)
 	}
@@ -109,7 +149,7 @@ func (s *Session) UnlockAppearances() (string, error) {
 	}
 
 	game, system := bytes.Clone(s.original), bytes.Clone(s.system)
-	for i, mask := range appearanceMask {
+	for i, mask := range sel.mask() {
 		game[gameLooks+i] |= mask
 		system[systemLooks+i] |= mask
 	}

@@ -35,6 +35,7 @@ func systemFixture() []byte {
 }
 
 func TestAppearanceUnlocks(t *testing.T) {
+	appearanceMask := AllAppearances().mask()
 	// Reference mask computed independently from the individual style rows.
 	if fmt.Sprintf("%x", sha256.Sum256(appearanceMask[:])) != "ffd37c9371791b76c5e0bb0c835c77d1b328fd4c34da6052c6db072b0df6989a" {
 		t.Fatal("appearance catalog differs from the extracted rows")
@@ -46,10 +47,10 @@ func TestAppearanceUnlocks(t *testing.T) {
 		}
 		game[0x1494db] = 4 // Shulk, Orion Type I, body
 		s := openAppearancePair(t, game, system)
-		if p, ok := s.Appearances(); !ok || p != (AppearanceProgress{0, 1, 1477}) {
+		if p, ok := s.Appearances(AllAppearances()); !ok || p != (AppearanceProgress{0, 1, 1477}) {
 			t.Fatal("wrong unlock counts", p)
 		}
-		backup, err := s.UnlockAppearances()
+		backup, err := s.UnlockAppearances(AllAppearances())
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -75,10 +76,10 @@ func TestAppearanceUnlocks(t *testing.T) {
 				t.Fatal("unexpected change", err)
 			}
 		}
-		if p, _ := s.Appearances(); p.System != 1477 || p.Current != 1477 {
+		if p, _ := s.Appearances(AllAppearances()); p.System != 1477 || p.Current != 1477 {
 			t.Fatal(p)
 		}
-		if again, err := s.UnlockAppearances(); err != nil || again != "" {
+		if again, err := s.UnlockAppearances(AllAppearances()); err != nil || again != "" {
 			t.Fatal("not idempotent", again, err)
 		}
 		s.Document.SetResources(pointer(100), nil)
@@ -89,7 +90,7 @@ func TestAppearanceUnlocks(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if p, _ := again.Appearances(); p.Current != 1477 || p.System != 1477 {
+		if p, _ := again.Appearances(AllAppearances()); p.Current != 1477 || p.System != 1477 {
 			t.Fatal("lost unlocks", p)
 		}
 	}
@@ -99,10 +100,10 @@ func TestAppearanceGuards(t *testing.T) {
 	game := fixture(t).Bytes()
 	for _, system := range [][]byte{nil, systemFixture()[:1687], make([]byte, 1688)} {
 		s := openAppearancePair(t, game, system)
-		if _, ok := s.Appearances(); ok {
+		if _, ok := s.Appearances(AllAppearances()); ok {
 			t.Fatal("invalid system save accepted")
 		}
-		if _, err := s.UnlockAppearances(); err == nil {
+		if _, err := s.UnlockAppearances(AllAppearances()); err == nil {
 			t.Fatal("unlock accepted")
 		}
 		if err := checkOriginal(s.Path, game); err != nil {
@@ -131,7 +132,7 @@ func TestAppearanceGuards(t *testing.T) {
 			if err := os.WriteFile(path, system, 0600); err != nil {
 				t.Fatal(err)
 			}
-			if _, err := s.UnlockAppearances(); err == nil {
+			if _, err := s.UnlockAppearances(AllAppearances()); err == nil {
 				t.Fatal("unsafe unlock allowed")
 			}
 			if err := checkOriginal(s.Path, before); err != nil {
@@ -141,5 +142,61 @@ func TestAppearanceGuards(t *testing.T) {
 				t.Fatal(err)
 			}
 		})
+	}
+}
+
+func TestAppearanceSelectionBoundaries(t *testing.T) {
+	for _, game := range [][]byte{fixture(t).Bytes(), format10(fixture(t).Bytes())} {
+		system := systemFixture()
+		s := openAppearancePair(t, game, system)
+		var body Appearance
+		for _, item := range CharacterAppearances(1).Items() {
+			if item.Slot == 2 && item.Name == "Orion Type I" {
+				body = item
+			}
+		}
+		if _, err := s.UnlockAppearances(body.Only()); err != nil {
+			t.Fatal(err)
+		}
+		system[0x17f] |= 4
+		game[0x1494db] |= 4
+		if !bytes.Equal(s.Document.data, game) || !bytes.Equal(s.system, system) {
+			t.Fatal("single unlock changed unrelated bits")
+		}
+		if err := checkOriginal(filepath.Join(filepath.Dir(s.Path), systemName), system); err != nil {
+			t.Fatal(err)
+		}
+		if err := checkOriginal(s.Path, game); err != nil {
+			t.Fatal(err)
+		}
+		for _, item := range AllAppearances().Items() {
+			if s.AppearanceUnlocked(item) != (item == body) {
+				t.Fatalf("wrong status for %v", item)
+			}
+		}
+		if _, err := s.UnlockAppearances(CharacterAppearances(1)); err != nil {
+			t.Fatal(err)
+		}
+		if p, _ := s.Appearances(AllAppearances()); p != (AppearanceProgress{228, 228, 1477}) {
+			t.Fatal(p)
+		}
+		for _, item := range AllAppearances().Items() {
+			if s.AppearanceUnlocked(item) != (item.CharacterID == 1) {
+				t.Fatalf("wrong character for %v", item)
+			}
+		}
+		for _, sel := range []AppearanceSelection{CharacterAppearances(0), CharacterAppearances(9), Appearance{CharacterID: 2}.Only()} {
+			if _, err := s.UnlockAppearances(sel); err == nil {
+				t.Fatal("unknown appearance must never expand to all")
+			}
+		}
+	}
+}
+
+func TestAppearanceCharacterCatalog(t *testing.T) {
+	for pc, want := range map[int]int{1: 228, 2: 215, 3: 32, 4: 213, 5: 215, 6: 176, 7: 233, 8: 143, 14: 11, 15: 11} {
+		if got := len(CharacterAppearances(pc).Items()); got != want {
+			t.Errorf("pc %d: got %d, want %d", pc, got, want)
+		}
 	}
 }

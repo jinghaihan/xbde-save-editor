@@ -19,7 +19,7 @@ Each feature is committed separately with core tests and matching CLI support.
 - [x] Skills: source-group skill-link editing with verified shapes, saved unlock indices, learned-skill, story-availability and coin-budget validation, plus matching CLI support.
 - [x] Equipment: resolve equipped inventory items, inspect fixed gems and fit/remove owned normal gems, with CLI support.
 - [x] Equipment: validated owned weapon/armor switching with character and armor-skill restrictions, preserving gems and protecting story weapons.
-- [x] Equipment: unlock appearances across characters with backups of both saves.
+- [x] Equipment: unlock appearances by slot, by character or for all characters with backups of both saves.
 - [ ] Verify appearance unlocks in-game after saving and reloading.
 - [x] Items: normal gem effect/rank/strength editing, decoded labels, validated ranges and CLI support.
 - [x] Items: normal gem creation/deletion and collectable/material/manual quantity, favorite, add/delete and bulk maximum editing, with CLI support.

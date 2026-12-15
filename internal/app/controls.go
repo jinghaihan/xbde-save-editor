@@ -238,6 +238,18 @@ func clampIndex(index, length int) int {
 	return max(0, min(index, length-1))
 }
 func (a *App) split(c *ui.Context, key, title string, rows []row, header listHeader, footer func(), detail func(string)) {
+	a.splitPanes(c, key, title, rows, header, footer, func(id string) {
+		a.detailScroll(c, func() { detail(id) })
+	})
+}
+func (a *App) detailScroll(c *ui.Context, draw func()) {
+	ui.Scroll(c).Grow(1).MinHeight(0).Children(func() {
+		ui.Column(c).Gap(editorAppearance.ControlGap).MinWidth(0).Children(func() {
+			a.editorForm(c, draw)
+		})
+	})
+}
+func (a *App) splitPanes(c *ui.Context, key, title string, rows []row, header listHeader, footer func(), detail func(string)) {
 	ui.Row(c).Grow(1).Basis(0).MinHeight(0).Gap(editorAppearance.SectionGap).AlignItems(ui.Stretch).Children(func() {
 		id := ""
 		width := float32(320)
@@ -247,11 +259,7 @@ func (a *App) split(c *ui.Context, key, title string, rows []row, header listHea
 		}
 		a.card(c, title).Width(width).MinHeight(0).Children(func() { id = a.list(c, key, title, rows, header, footer) })
 		a.card(c, key+"Editor").Grow(1).MinHeight(0).Children(func() {
-			ui.Scroll(c).Grow(1).MinHeight(0).Children(func() {
-				ui.Column(c).Gap(editorAppearance.ControlGap).MinWidth(0).Children(func() {
-					a.editorForm(c, func() { detail(id) })
-				})
-			})
+			detail(id)
 		})
 	})
 }

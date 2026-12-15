@@ -9,8 +9,15 @@ interface labels support all nine languages.
 
 The desktop editor reads the matching `bfssystem.sav` (format 5, 1,688 bytes)
 beside the open format 7 or 10 save. The appearance menu uses the system flags.
-The current save records unlocks separately. The counts cover all characters
-even when the selected party member changes.
+The current save records unlocks separately. The Appearances tab shows the selected character’s system unlocks, grouped
+by slot. A single unlock applies only to that character and slot. The action
+beside the character name covers their full set, independent of the filters.
+The separate action below the party list covers every catalogued character,
+including those who have not joined the party. Existing outfits stay equipped.
+
+Run `python3 scripts/fetch_appearances.py > internal/save/data/appearances.tsv`
+to rebuild the catalog. An optional directory argument reads cached tables.
+The slot digits use 0 for weapons and 1–5 for armor in the order below.
 
 The [weapon](https://xenobladedata.github.io/xb1de/bdat/bdat_common/MNU_StyleWeaponPc01.html)
 and [armor](https://xenobladedata.github.io/xb1de/bdat/bdat_common/MNU_StyleArmorPc01.html)

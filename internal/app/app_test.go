@@ -108,7 +108,7 @@ func TestAllPagesAndThemes(t *testing.T) {
 					switch p {
 					case 1:
 						key = "characterTabs"
-						subcount = 5
+						subcount = 6
 					case 2:
 						key = "itemTabs"
 						subcount = 7
@@ -402,7 +402,7 @@ func TestUnconfirmedCampaignKeepsPagesReadable(t *testing.T) {
 		key, count := "", 1
 		switch page {
 		case 1:
-			key, count = "characterTabs", 5
+			key, count = "characterTabs", 6
 		case 2:
 			key, count = "itemTabs", 7
 		case 3:

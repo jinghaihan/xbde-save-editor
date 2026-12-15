@@ -1,0 +1,430 @@
+character	row	slots	name
+1	1	0	Monado I
+1	2	0	Monado II
+1	3	0	Replica Agni
+1	4	0	Replica Monado
+1	5	0	Replica Dogma
+1	6	0	Replica Abyss
+1	7	0	Replica Rudra
+1	8	0	Replica Saga
+1	9	0	Monado III
+1	10	0	Junk Sword
+1	11	0	Monado Replica EX
+1	12	0	Monado Replica EX+
+1	1	12345	Ecru Type
+1	2	12345	Beach Type I
+1	3	12345	Beach Type II
+1	4	12345	Colony Type I
+1	5	12345	Colony Type II
+1	6	12345	Colony Type III
+1	7	12345	Colony Type IV
+1	8	12345	Middle Type I
+1	9	12345	Middle Type II
+1	10	12345	Middle Type III
+1	11	12345	Middle Type IV
+1	12	12345	Makna Type I
+1	13	12345	Makna Type II
+1	14	12345	Legar Type III
+1	15	12345	Legar Type II
+1	16	12345	Legar Type I
+1	17	12345	Eryth Type I
+1	18	12345	Eryth Type II
+1	19	12345	Eryth Type III
+1	20	12345	Orion Type I
+1	21	12345	Orion Type II
+1	22	12345	M100 Type I
+1	23	12345	M100 Type II
+1	24	12345	Titan Type I
+1	25	12345	Titan Type II
+1	26	12345	Titan Type III
+1	27	1	Glasses Type I
+1	28	1	Glasses Type II
+1	29	12345	Prodigal Type I
+1	30	12345	Prodigal Type II
+1	31	12345	Prodigal Type III
+1	32	12345	Orion Legacy I
+1	33	12345	Orion Legacy II
+1	34	12345	M100 Legacy I
+1	35	12345	M100 Legacy II
+1	36	12345	Titan Legacy I
+1	37	12345	Titan Legacy II
+1	38	12345	Titan Legacy III
+1	39	12345	Resort Style I
+1	40	12345	Resort Style II
+1	41	12345	Resort Style III
+1	42	23	Homs Military I
+1	43	23	Homs Military II
+1	44	12345	Monado Style I
+1	45	12345	Monado Style II
+1	46	12345	Monado Style III
+2	1	0	Scrap Driver
+2	2	0	Iron Pike
+2	3	0	Metal Lancer
+2	4	0	Flame Gear
+2	5	0	Heavy Driver
+2	6	0	Jack Guarder
+2	7	0	Bomber Lancer
+2	8	0	Machina Driver
+2	9	0	Machina Guarder II
+2	10	0	Rusty Guarder
+2	11	0	Acrylic Driver
+2	12	0	Aegis Guarder
+2	13	0	Arachno Driver
+2	14	0	Northern Pike
+2	15	0	Crushing Guarder
+2	16	0	Jaguar Lancer
+2	17	0	Machina Guarder
+2	18	0	Anti-Mechon Driver
+2	1	12345	Ecru Type
+2	2	12345	Beach Type I
+2	3	12345	Beach Type II
+2	4	12345	Colony Type I
+2	5	12345	Colony Type II
+2	6	12345	Colony Type III
+2	7	12345	Colony Type IV
+2	8	12345	Middle Type I
+2	9	12345	Middle Type II
+2	10	12345	Middle Type III
+2	11	12345	Middle Type IV
+2	12	12345	Makna Type I
+2	13	12345	Makna Type II
+2	14	12345	Legar Type III
+2	15	12345	Legar Type II
+2	16	12345	Legar Type I
+2	17	12345	Eryth Type I
+2	18	12345	Eryth Type II
+2	19	12345	Eryth Type III
+2	20	12345	Orion Type I
+2	21	12345	Orion Type II
+2	22	12345	M100 Type I
+2	23	12345	M100 Type II
+2	24	12345	Titan Type I
+2	25	12345	Titan Type II
+2	26	12345	Titan Type III
+2	27	1	Glasses Type I
+2	28	1	Glasses Type II
+2	29	12345	Prodigal Type I
+2	30	12345	Prodigal Type II
+2	31	12345	Prodigal Type III
+2	32	12345	Orion Legacy I
+2	33	12345	Orion Legacy II
+2	34	12345	M100 Legacy I
+2	35	12345	M100 Legacy II
+2	36	12345	Titan Legacy I
+2	37	12345	Titan Legacy II
+2	38	12345	Titan Legacy III
+2	39	12345	Resort Style I
+2	40	12345	Resort Style II
+2	41	12345	Resort Style III
+3	1	0	Hunting Knives
+3	1	12345	Ecru Type
+3	2	12345	Beach Type I
+3	3	12345	Colony Type I
+3	4	12345	Colony Type II
+3	5	12345	Middle Type I
+3	6	2345	Makna Type I
+3	7	1	Glasses Type I
+3	8	1	Glasses Type II
+4	1	0	Homs Sabre
+4	2	0	Steel Cutlass
+4	3	0	Mountain Spear
+4	4	0	Luna Defender
+4	5	0	Evening Sickle
+4	6	0	Lion Cutlass
+4	7	0	Iron Cutlass
+4	8	0	Anti-Mechon Glaive
+4	9	0	Purity Striker
+4	10	0	Alpine Spear
+4	11	0	Asura
+4	12	0	Night Sickle
+4	13	0	Quitter
+4	14	0	Endymion
+4	15	0	Machina Blade
+4	16	0	Machina Sword
+4	1	12345	Ecru Type
+4	2	12345	Beach Type I
+4	3	12345	Beach Type II
+4	4	12345	Colony Type I
+4	5	12345	Colony Type II
+4	6	12345	Colony Type III
+4	7	12345	Colony Type IV
+4	8	12345	Middle Type I
+4	9	12345	Middle Type II
+4	10	12345	Middle Type III
+4	11	12345	Middle Type IV
+4	12	12345	Makna Type I
+4	13	12345	Makna Type II
+4	14	12345	Legar Type III
+4	15	12345	Legar Type II
+4	16	12345	Legar Type I
+4	17	12345	Eryth Type I
+4	18	12345	Eryth Type II
+4	19	12345	Eryth Type III
+4	20	12345	Orion Type I
+4	21	12345	Orion Type II
+4	22	12345	M100 Type I
+4	23	12345	M100 Type II
+4	24	12345	Titan Type I
+4	25	12345	Titan Type II
+4	26	12345	Titan Type III
+4	27	1	Glasses Type I
+4	28	1	Glasses Type II
+4	29	12345	Prodigal Type I
+4	30	12345	Prodigal Type II
+4	31	12345	Prodigal Type III
+4	32	12345	Orion Legacy I
+4	33	12345	Orion Legacy II
+4	34	12345	M100 Legacy I
+4	35	12345	M100 Legacy II
+4	36	12345	Titan Legacy I
+4	37	12345	Titan Legacy II
+4	38	12345	Titan Legacy III
+4	39	12345	Resort Style I
+4	40	12345	Resort Style II
+4	41	12345	Resort Style III
+5	1	0	Gadolt's Rifle
+5	2	0	Air Sniper
+5	3	0	Calm Shot
+5	4	0	Point Rifle
+5	5	0	Nopon Cannon
+5	6	0	Shift Rifle
+5	7	0	Chrome Sniper
+5	8	0	Spit Cluster
+5	9	0	Brain Rifle
+5	10	0	Dark Cannon
+5	11	0	Machina Sniper
+5	12	0	Machina Cannon
+5	13	0	Machina Rifle
+5	14	0	Machina Sniper II
+5	15	0	Machina Rifle II
+5	1	12345	Ecru Type
+5	2	12345	Beach Type I
+5	3	12345	Beach Type II
+5	4	12345	Colony Type I
+5	5	12345	Colony Type II
+5	6	12345	Colony Type III
+5	7	12345	Colony Type IV
+5	8	12345	Middle Type I
+5	9	12345	Middle Type II
+5	10	12345	Middle Type III
+5	11	12345	Middle Type IV
+5	12	12345	Makna Type I
+5	13	12345	Makna Type II
+5	14	12345	Legar Type III
+5	15	12345	Legar Type II
+5	16	12345	Legar Type I
+5	17	12345	Eryth Type I
+5	18	12345	Eryth Type II
+5	19	12345	Eryth Type III
+5	20	12345	Orion Type I
+5	21	12345	Orion Type II
+5	22	12345	M100 Type I
+5	23	12345	M100 Type II
+5	24	12345	Titan Type I
+5	25	12345	Titan Type II
+5	26	12345	Titan Type III
+5	27	1	Glasses Type I
+5	28	1	Glasses Type II
+5	29	12345	Prodigal Type I
+5	30	12345	Prodigal Type II
+5	31	12345	Prodigal Type III
+5	32	12345	Orion Legacy I
+5	33	12345	Orion Legacy II
+5	34	12345	M100 Legacy I
+5	35	12345	M100 Legacy II
+5	36	12345	Titan Legacy I
+5	37	12345	Titan Legacy II
+5	38	12345	Titan Legacy III
+5	39	12345	Resort Style I
+5	40	12345	Resort Style II
+5	41	12345	Resort Style III
+5	42	245	Colony 6 Era
+6	1	0	Hunter Biter
+6	2	0	King Frog
+6	3	0	Wrecking Nibbler
+6	4	0	Anti-Mechon Biter
+6	5	0	Machina Nibbler
+6	6	0	Machina Biter
+6	7	0	Meditor Gnasher
+6	8	0	Dream Gnasher
+6	9	0	Fish Biter
+6	10	0	Banquet Biter
+6	11	0	Gladiator Biter
+6	12	0	Queen Frog
+6	13	0	Love Biter
+6	14	0	Jaw Nibbler
+6	15	0	Machina Nibbler II
+6	16	0	Machina Biter II
+6	17	0	Ironwall Gnasher
+6	18	0	Warrior Gnasher
+6	1	1234	Ecru Type
+6	2	1234	Beach Type I
+6	3	1234	Beach Type II
+6	4	1234	Colony Type I
+6	5	1234	Colony Type II
+6	6	1234	Colony Type III
+6	7	1234	Colony Type IV
+6	8	1234	Middle Type I
+6	9	1234	Middle Type II
+6	10	1234	Middle Type III
+6	11	1234	Middle Type IV
+6	12	1234	Makna Type I
+6	13	1234	Makna Type II
+6	14	1234	Legar Type III
+6	15	1234	Legar Type II
+6	16	1234	Legar Type I
+6	17	1234	Eryth Type I
+6	18	1234	Eryth Type II
+6	19	1234	Eryth Type III
+6	20	1234	Orion Type I
+6	21	1234	Orion Type II
+6	22	1234	M100 Type I
+6	23	1234	M100 Type II
+6	24	1234	Titan Type I
+6	25	1234	Titan Type II
+6	26	1234	Titan Type III
+6	27	1	Glasses Type I
+6	28	1	Glasses Type II
+6	29	1234	Prodigal Type I
+6	30	1234	Prodigal Type II
+6	31	1234	Prodigal Type III
+6	32	1234	Orion Legacy I
+6	33	1234	Orion Legacy II
+6	34	1234	M100 Legacy I
+6	35	1234	M100 Legacy II
+6	36	1234	Titan Legacy I
+6	37	1234	Titan Legacy II
+6	38	1234	Titan Legacy III
+6	39	1234	Resort Style I
+6	40	1234	Resort Style II
+6	41	1234	Resort Style III
+7	1	0	Protect Staff
+7	2	0	Five-Star Rod
+7	3	0	Soltnar Staff
+7	4	0	Machina Staff
+7	5	0	Machina Rod
+7	6	0	Sky Rod
+7	7	0	Khatorl Staff
+7	8	0	Imperial Staff
+7	9	0	Official's Staff
+7	10	0	Wisdom Rod
+7	11	0	Anti-Mechon Rod
+7	12	0	Machina Staff II
+7	13	0	Machina Rod II
+7	14	0	Alcor Staff
+7	15	0	Bonus Staff
+7	16	0	Empress Staff
+7	17	0	World Ender
+7	1	12345	Ecru Type
+7	2	12345	Beach Type I
+7	3	12345	Beach Type II
+7	4	12345	Colony Type I
+7	5	12345	Colony Type II
+7	6	12345	Colony Type III
+7	7	12345	Colony Type IV
+7	8	12345	Middle Type I
+7	9	12345	Middle Type II
+7	10	12345	Middle Type III
+7	11	12345	Middle Type IV
+7	12	12345	Makna Type I
+7	13	12345	Makna Type II
+7	14	12345	Legar Type III
+7	15	12345	Legar Type II
+7	16	12345	Legar Type I
+7	17	12345	Eryth Type I
+7	18	12345	Eryth Type II
+7	19	12345	Eryth Type III
+7	20	12345	Orion Type I
+7	21	12345	Orion Type II
+7	22	12345	M100 Type I
+7	23	12345	M100 Type II
+7	24	12345	Titan Type I
+7	25	12345	Titan Type II
+7	26	12345	Titan Type III
+7	27	1	Glasses Type I
+7	28	1	Glasses Type II
+7	29	12345	Prodigal Type I
+7	30	12345	Prodigal Type II
+7	31	12345	Prodigal Type III
+7	32	12345	Orion Legacy I
+7	33	12345	Orion Legacy II
+7	34	12345	M100 Legacy I
+7	35	12345	M100 Legacy II
+7	36	12345	Titan Legacy I
+7	37	12345	Titan Legacy II
+7	38	12345	Titan Legacy III
+7	39	12345	Resort Style I
+7	40	12345	Resort Style II
+7	41	12345	Resort Style III
+7	42	1	Ceremonial Mask
+7	43	1	Bonnet
+7	44	12345	Anemone Style I
+7	45	12345	Anemone Style II
+7	46	12345	Anemone Style III
+7	47	1	Tyrea's Mask
+7	48	1	Nerthis Crown
+8	1	0	Mechonis Swords
+8	2	0	Protector Daggers
+8	3	0	Swallow Blades
+8	4	0	Murder Knives
+8	5	0	Sparrow Blades
+8	6	0	Chaos Break
+8	7	0	Jack Daggers
+8	8	0	Star Knives
+8	9	0	Karma Blades
+8	10	0	Omega Break
+8	11	0	Delay Blades
+8	12	0	Dystopia
+8	13	0	Meyneth Monado
+8	1	12345	Basic Cowling
+8	2	12345	Ether Cowling II
+8	3	1234	Ether Cowling I
+8	4	12345	Speed Cowling I
+8	5	12345	Speed Cowling II
+8	6	1234	Speed Cowling III
+8	7	12345	Power Cowling I
+8	8	12345	Power Cowling II
+8	9	1234	Power Cowling III
+8	10	12345	Attack Cowling I
+8	11	12345	Attack Cowling II
+8	12	1234	Attack Cowling III
+8	13	1345	F Attack Cowling I
+8	14	1345	F Attack Cowling II
+8	15	134	F Attack Cowling III
+8	16	1345	F Speed Cowling I
+8	17	1345	F Speed Cowling II
+8	18	134	F Speed Cowling III
+8	19	35	F Power Cowling I
+8	20	35	F Power Cowling II
+8	21	3	F Power Cowling III
+8	22	5	Palva Cowling
+8	23	5	Idun Cowling
+8	24	1	Glasses Fashion I
+8	25	5	Sedna Cowling
+8	26	5	Lucina Cowling
+8	27	1	Glasses Fashion II
+8	28	12345	Soloist's Cowling I
+8	29	12345	Soloist's Cowling II
+8	30	12345	Soloist's Cowling III
+8	31	1234	Power Legacy I
+8	32	5	Mitra Legacy
+8	33	1234	Power Legacy II
+8	34	5	Ishtar Legacy
+8	35	1234	Power Legacy III
+8	36	1234	Water Cowling I
+8	37	1234	Water Cowling II
+8	38	1234	Water Cowling III
+14	1	0	Husk Shooter
+14	2	0	Seed Blammer
+14	3	0	Fruit Spouter
+14	1	24	Ecru Type
+14	2	24	Intrepid Style I
+14	3	24	Intrepid Style II
+14	4	24	Intrepid Style III
+15	1	0	Friend Shelterer
+15	2	0	Madcap Stopper
+15	3	0	Snughug Blocker
+15	1	24	Ecru Type
+15	2	24	Modern Style I
+15	3	24	Modern Style II
+15	4	24	Modern Style III

@@ -175,8 +175,10 @@ func (a *App) charactersPage(c *ui.Context) {
 			rows = append(rows, row{rid(x.ID), save.CharacterName(x.ID, a.Language), fmt.Sprintf("Lv. %d", x.Level())})
 		}
 	}
-	a.equipmentAppearances(c)
-	a.split(c, "characters", "Characters", rows, listHeader{}, func() {
+	a.splitPanes(c, "characters", "Characters", rows, listHeader{}, func() {
+		if *a.tab("characterTabs") == 4 && a.Session != nil {
+			a.allAppearanceAction(c)
+		}
 		if *a.tab("characterTabs") == 0 {
 			a.action(c, "MaxAllAP", true, func(s *save.Document) {
 				for _, x := range s.Characters() {
@@ -200,24 +202,30 @@ func (a *App) charactersPage(c *ui.Context) {
 			})
 		}
 	}, func(id string) {
-		tab := a.tabsView(c, "characterTabs", "General", "Arts", "Skills", "Equipment", "SkillLinks")
+		tab := a.tabsView(c, "characterTabs", "General", "Arts", "Skills", "Equipment", "Appearances", "SkillLinks")
 		cid := parseID(id)
-		if a.Save == nil || id == "" {
-			a.emptyCharacter(c, tab)
+		if tab == 4 {
+			a.characterAppearances(c, cid)
 			return
 		}
-		switch tab {
-		case 0:
-			a.characterGeneral(c, cid)
-		case 1:
-			a.characterArts(c, cid)
-		case 2:
-			a.characterSkills(c, cid)
-		case 3:
-			a.characterEquipment(c, cid)
-		case 4:
-			a.characterLinks(c, cid)
-		}
+		a.detailScroll(c, func() {
+			if a.Save == nil || id == "" {
+				a.emptyCharacter(c, tab)
+				return
+			}
+			switch tab {
+			case 0:
+				a.characterGeneral(c, cid)
+			case 1:
+				a.characterArts(c, cid)
+			case 2:
+				a.characterSkills(c, cid)
+			case 3:
+				a.characterEquipment(c, cid)
+			case 5:
+				a.characterLinks(c, cid)
+			}
+		})
 	})
 }
 func (a *App) characterGeneral(c *ui.Context, id int) {
@@ -481,7 +489,7 @@ func (a *App) emptyCharacter(c *ui.Context, tab int) {
 		a.equipmentTiles(c, func(i int) {
 			a.section(c, save.SlotNames[i], func() { s := ""; a.combo(c, "Equipment", "emptyEquipment/"+rid(i), &s, nil) })
 		})
-	case 4:
+	case 5:
 		a.note(c, "SkillLinksUnavailable")
 	}
 }
