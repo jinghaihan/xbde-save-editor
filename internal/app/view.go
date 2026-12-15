@@ -175,6 +175,7 @@ func (a *App) charactersPage(c *ui.Context) {
 			rows = append(rows, row{rid(x.ID), save.CharacterName(x.ID, a.Language), fmt.Sprintf("Lv. %d", x.Level())})
 		}
 	}
+	a.equipmentAppearances(c)
 	a.split(c, "characters", "Characters", rows, listHeader{}, func() {
 		if *a.tab("characterTabs") == 0 {
 			a.action(c, "MaxAllAP", true, func(s *save.Document) {
@@ -377,7 +378,6 @@ func (a *App) characterLinks(c *ui.Context, id int) {
 	})
 }
 func (a *App) characterEquipment(c *ui.Context, id int) {
-	a.equipmentAppearances(c)
 	a.equipmentTiles(c, func(slot int) {
 		name := save.SlotNames[slot]
 		x := a.Save.Character(id).Equipment(slot)

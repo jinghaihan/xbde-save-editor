@@ -23,20 +23,20 @@ func (a *App) equipmentAppearances(c *ui.Context) {
 		return
 	}
 	p, available := a.Session.Appearances()
-	a.card(c.Key("appearances"), "EquipmentAppearances").Children(func() {
-		ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-			ui.Column(c).Grow(1).Basis(0).MinWidth(0).Gap(4).Children(func() {
-				ui.Text(c, a.T("EquipmentAppearances")).Bold()
-				if !available {
-					a.note(c, "SystemSaveRequired")
-					return
-				}
-				ui.Text(c, fmt.Sprintf("%s  %d / %d     %s  %d / %d", a.T("SystemSave"), p.System, p.Total,
-					a.T("CurrentSave"), p.Current, p.Total)).TextColor(c.Theme().TextMuted)
-			})
+	a.card(c.Key("appearances"), "EquipmentAppearances").Padding(12, editorAppearance.CardPadding).Children(func() {
+		ui.Row(c).MinHeight(30).Gap(20).AlignItems(ui.Center).Children(func() {
+			ui.Text(c, a.T("EquipmentAppearances")).Bold()
 			if !available {
+				ui.Text(c, a.T("SystemSaveRequired")).Grow(1).Basis(0).TextColor(c.Theme().TextMuted)
 				return
 			}
+			ui.Row(c).Grow(1).Basis(0).MinWidth(0).Wrap().Gap(16).Children(func() {
+				count := func(label string, value int) {
+					ui.Text(c, fmt.Sprintf("%s  %d / %d", a.T(label), value, p.Total)).TextColor(c.Theme().TextMuted)
+				}
+				count("SystemSave", p.System)
+				count("CurrentSave", p.Current)
+			})
 			action := appearanceAction(p)
 			if action == "AppearancesComplete" {
 				a.note(c, action)

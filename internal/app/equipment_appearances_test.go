@@ -28,9 +28,16 @@ func TestEquipmentAppearanceConfirmation(t *testing.T) {
 		t.Fatal(err)
 	}
 	a.Page = 1
-	*a.tab("characterTabs") = 3
 	tt := ui.NewTester(a.View, 860, 600)
-	tt.Frame()
+	for tab := range 5 {
+		*a.tab("characterTabs") = tab
+		tt.Frame()
+		bar, found := tt.AccessByRole(ui.RoleGroup, a.T("EquipmentAppearances"))
+		list, listed := tt.AccessByRole(ui.RoleGroup, a.T("Characters"))
+		if !found || !listed || bar.Bounds.Y+bar.Bounds.H > list.Bounds.Y || bar.Bounds.X != list.Bounds.X || bar.Bounds.W <= list.Bounds.W {
+			t.Fatalf("tab %d: expected the shared bar above both columns, got bar %+v and list %+v", tab, bar.Bounds, list.Bounds)
+		}
+	}
 	click := func(label string) {
 		t.Helper()
 		if err := tt.Click(a.T(label)); err != nil {
