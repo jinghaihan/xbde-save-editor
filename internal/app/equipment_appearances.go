@@ -21,8 +21,18 @@ type appearancePrompt struct {
 	selection save.AppearanceSelection
 }
 
-func appearanceButton(c *ui.Context, label string) ui.Element {
-	return ui.Button(c, label).BorderWidth(0).MinHeight(30)
+func (a *App) unlockOneButton(c *ui.Context) ui.Element {
+	label := a.T("UnlockOne")
+	t := c.Theme()
+	button := ui.ButtonBase(c).Label(label).Padding(6, 12).MinHeight(30).Radius(t.Radius)
+	switch {
+	case button.Pressed():
+		button.Background(t.SurfacePressed)
+	case button.Hovered():
+		button.Background(t.SurfaceHover)
+	}
+	button.Children(func() { ui.Text(c, label).SingleLine().TextColor(t.Accent) })
+	return button
 }
 
 func (a *App) allAppearanceAction(c *ui.Context) {
@@ -32,7 +42,7 @@ func (a *App) allAppearanceAction(c *ui.Context) {
 		return
 	}
 	label := a.T("UnlockAllAppearances")
-	if appearanceButton(c, label).Clicked() {
+	if ui.Button(c, label).Clicked() {
 		a.requestAppearance(label, all)
 	}
 }
@@ -65,7 +75,7 @@ func (a *App) characterAppearances(c *ui.Context, id int) {
 			}
 			label = replaceFormat(a.T("SyncCharacterAppearances"), name)
 		}
-		if appearanceButton(c, label).Clicked() {
+		if ui.Button(c, label).Clicked() {
 			a.requestAppearance(label, selection)
 		}
 	})
@@ -156,7 +166,7 @@ func (a *App) appearanceRow(c *ui.Context, item save.Appearance) {
 		return
 	}
 	title := strings.Join([]string{save.CharacterName(item.CharacterID, a.Language), a.T(save.SlotNames[item.Slot]), label}, " · ")
-	if appearanceButton(c, a.T("UnlockOne")).Label(a.T("UnlockOne") + " " + title).Clicked() {
+	if a.unlockOneButton(c).Label(a.T("UnlockOne") + " " + title).Clicked() {
 		a.requestAppearance(title, item.Only())
 	}
 }
