@@ -25,3 +25,9 @@ English labels against `MNU_relate_ms` message IDs 27–31.
 from the local ID-preserving `names.json` and `joins.json` export. The export
 itself remains in the user's shared directory. No archive paths or keys are
 needed at runtime.
+
+Appearance labels use the English style names in the BDAT tables.
+`internal/catalog/data/appearances.json` maps matching styles to existing
+localized item IDs. Other styles use editor-provided Simplified and Traditional
+Chinese translations where available, with the English style name as fallback.
+Search accepts both the displayed name and its original English name.
