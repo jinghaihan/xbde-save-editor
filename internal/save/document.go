@@ -234,6 +234,7 @@ type Session struct {
 	Path     string
 	Document *Document
 	original []byte
+	system   []byte
 }
 
 func OpenSession(path string) (*Session, error) {
@@ -245,7 +246,7 @@ func OpenSession(path string) (*Session, error) {
 	if e != nil {
 		return nil, e
 	}
-	return &Session{p, d, d.Bytes()}, nil
+	return &Session{Path: p, Document: d, original: d.Bytes(), system: readSystemSave(filepath.Dir(p))}, nil
 }
 func (s *Session) Changed() bool { return !bytes.Equal(s.original, s.Document.data) }
 
@@ -278,12 +279,40 @@ func (s *Session) Save(path string) error {
 	if _, e = Parse(s.Document.data); e != nil {
 		return e
 	}
+	e = replaceFile(p, s.Document.data, func() error {
+		same, err := s.isSource(p)
+		if err != nil || !same {
+			return err
+		}
+		return checkOriginal(s.Path, s.original)
+	})
+	if e == nil {
+		// Replacing a hard link can leave the original directory entry untouched.
+		if replaced, _ := s.isSource(p); replaced {
+			s.original = s.Document.Bytes()
+		}
+	}
+	return e
+}
+
+func checkOriginal(path string, original []byte) error {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return err
+	}
+	if !bytes.Equal(b, original) {
+		return fmt.Errorf("the source save changed on disk; reopen it before saving")
+	}
+	return nil
+}
+
+func replaceFile(p string, data []byte, check func() error) error {
 	f, e := os.CreateTemp(filepath.Dir(p), ".xbde-*.tmp")
 	if e != nil {
 		return e
 	}
 	defer os.Remove(f.Name())
-	if _, e = f.Write(s.Document.data); e == nil {
+	if _, e = f.Write(data); e == nil {
 		e = f.Sync()
 	}
 	closeErr := f.Close()
@@ -293,27 +322,10 @@ func (s *Session) Save(path string) error {
 	if closeErr != nil {
 		return closeErr
 	}
-	same, e := s.isSource(p)
-	if e != nil {
-		return e
-	}
-	if same {
-		b, e := os.ReadFile(s.Path)
-		if e != nil {
-			return e
-		}
-		if !bytes.Equal(b, s.original) {
-			return fmt.Errorf("the source save changed on disk; reopen it before saving")
+	if check != nil {
+		if err := check(); err != nil {
+			return err
 		}
 	}
-	if e = os.Rename(f.Name(), p); e != nil {
-		return e
-	}
-	// Replacing a hard link can leave the original directory entry untouched.
-	if same {
-		if replaced, _ := s.isSource(p); replaced {
-			s.original = s.Document.Bytes()
-		}
-	}
-	return nil
+	return os.Rename(f.Name(), p)
 }
