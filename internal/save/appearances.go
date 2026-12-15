@@ -62,13 +62,19 @@ var allStyles = func() AppearanceSelection {
 func AllAppearances() AppearanceSelection { return allStyles }
 
 func CharacterAppearances(id int) AppearanceSelection {
-	var out AppearanceSelection
-	for _, item := range allStyles.items {
-		if item.CharacterID == id {
-			out.items = append(out.items, item)
+	return allStyles.Filter(func(a Appearance) bool { return a.CharacterID == id })
+}
+
+func (sel AppearanceSelection) Len() int { return len(sel.items) }
+
+func (sel AppearanceSelection) Filter(keep func(Appearance) bool) AppearanceSelection {
+	var result AppearanceSelection
+	for _, item := range sel.items {
+		if keep(item) {
+			result.items = append(result.items, item)
 		}
 	}
-	return out
+	return result
 }
 
 func (sel AppearanceSelection) Items() []Appearance { return slices.Clone(sel.items) }
@@ -116,16 +122,41 @@ func (s *Session) Appearances(sel AppearanceSelection) (AppearanceProgress, bool
 	return p, true
 }
 
-// UnlockAppearances is a separate, confirmed operation. Ordinary Save and
-// Save As never write the shared unlocks or silently commit other edits.
-func (s *Session) UnlockAppearances(sel AppearanceSelection) (string, error) {
-	p, ok := s.Appearances(sel)
-	if !ok || s.Changed() {
-		return "", fmt.Errorf("open a supported save alongside %s and save pending edits first", systemName)
+// Keep a separate mask for unlocks pending in the shared system save.
+// The game-side preview participates in ordinary edits and Save As copies.
+func (s *Session) StageAppearances(sel AppearanceSelection) error {
+	if _, ok := s.Appearances(sel); !ok {
+		return fmt.Errorf("a compatible game and system save are required")
 	}
-	if p.System == p.Total && p.Current == p.Total {
-		return "", nil
+	for i, mask := range sel.mask() {
+		change := mask &^ s.system[systemLooks+i]
+		s.pendingLooks[i] |= change
+		s.Document.data[gameLooks+i] |= change
 	}
+	return nil
+}
+
+func (s *Session) AppearancePending(item Appearance) bool {
+	return s.pendingLooks[item.index/4]&(1<<(2*(item.index%4))) != 0
+}
+
+func (s *Session) PendingAppearances() int {
+	n := 0
+	for _, mask := range s.pendingLooks {
+		n += bits.OnesCount8(mask)
+	}
+	return n
+}
+
+func (s *Session) UndoAppearances(sel AppearanceSelection) {
+	for i, mask := range sel.mask() {
+		undo := mask & s.pendingLooks[i]
+		s.pendingLooks[i] &^= undo
+		s.Document.data[gameLooks+i] &^= undo &^ s.original[gameLooks+i]
+	}
+}
+
+func (s *Session) saveWithAppearances() error {
 	dir := filepath.Dir(s.Path)
 	systemPath := filepath.Join(dir, systemName)
 	check := func() error {
@@ -136,29 +167,29 @@ func (s *Session) UnlockAppearances(sel AppearanceSelection) (string, error) {
 		return checkOriginal(s.Path, s.original)
 	}
 	if err := check(); err != nil {
-		return "", err
+		return err
 	}
 	backup, err := os.MkdirTemp(dir, "xbde-backup-*")
 	if err != nil {
-		return "", err
+		return err
 	}
 	for name, data := range map[string][]byte{systemName: s.system, filepath.Base(s.Path): s.original} {
 		if err := replaceFile(filepath.Join(backup, name), data, nil); err != nil {
-			return "", err
+			return err
 		}
 	}
 
-	game, system := bytes.Clone(s.original), bytes.Clone(s.system)
-	for i, mask := range sel.mask() {
-		game[gameLooks+i] |= mask
+	game, system := s.Document.Bytes(), bytes.Clone(s.system)
+	for i, mask := range s.pendingLooks {
 		system[systemLooks+i] |= mask
 	}
-	if p.Current != p.Total {
+	gameChanged := !bytes.Equal(game, s.original)
+	if gameChanged {
 		if err := replaceFile(s.Path, game, check); err != nil {
-			return backup, err
+			return err
 		}
 	}
-	if p.System != p.Total {
+	if !bytes.Equal(system, s.system) {
 		err := replaceFile(systemPath, system, func() error {
 			if !bytes.Equal(readSystemSave(dir), s.system) {
 				return fmt.Errorf("%s changed on disk; reopen the save", systemName)
@@ -166,16 +197,17 @@ func (s *Session) UnlockAppearances(sel AppearanceSelection) (string, error) {
 			return checkOriginal(s.Path, game)
 		})
 		if err != nil {
-			if p.Current != p.Total {
+			if gameChanged {
 				rollback := replaceFile(s.Path, s.original, func() error { return checkOriginal(s.Path, game) })
 				if rollback != nil {
-					return backup, fmt.Errorf("%w (could not restore the game save: %v; backup: %s)", err, rollback, backup)
+					return fmt.Errorf("%w (could not restore the game save: %v; backup: %s)", err, rollback, backup)
 				}
 			}
-			return backup, err
+			return err
 		}
 	}
 	s.original, s.system = game, system
-	copy(s.Document.data, game)
-	return backup, nil
+	clear(s.pendingLooks[:])
+	s.LastBackup = backup
+	return nil
 }

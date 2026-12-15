@@ -101,18 +101,13 @@
   "AchievementUnmetCounter": "Freigeschaltet (Zähler nicht erfüllt)",
   "AchievementCountHint": "Anzahl gesetzter Abschlussmarkierungen; Zähler werden separat geprüft.",
   "Appearances": "Aussehen",
-  "UnlockAllAppearances": "Für alle Figuren freischalten",
-  "UnlockCharacterAppearances": "Alle Stile für {0} freischalten",
-  "SyncCharacterAppearances": "Stile von {0} abgleichen",
   "SearchAppearances": "Stile suchen…",
   "AllSlots": "Alle Plätze",
-  "LockedOnly": "Nur gesperrte",
-  "AppearanceUnlocked": "Freigeschaltet",
-  "UnlockOne": "Freischalten",
+  "AppearanceChecked": "Ausgewählt",
   "NoAppearances": "Keine passenden Stile.",
-  "AppearanceConfirmation": "Beide Dateien werden gesichert und {0} wird sofort aktualisiert. Die aktuellen Outfits bleiben erhalten.",
   "SystemSaveRequired": "Lege eine gültige bfssystem.sav neben den Spielstand und öffne ihn erneut.",
-  "SaveBeforeUnlock": "Speichere zuerst die anderen Änderungen.",
-  "BackupAndSave": "Sichern und speichern",
-  "AppearanceBackup": "Stile gespeichert. Beide Originale liegen im Unterordner {0} neben dem Spielstand."
+  "AppearanceBackup": "Stile gespeichert. Beide Originale liegen im Unterordner {0} neben dem Spielstand.",
+  "SelectAllAppearances": "Alle auswählen",
+  "AppearancePending": "Ungespeicherte Stile: {0}. Beim Speichern werden Spielstand und gemeinsame Systemdaten gesichert und aktualisiert.",
+  "AppearanceCopy": "Spielstand nach {0} kopiert. Die Systemdaten bleiben unverändert."
 }

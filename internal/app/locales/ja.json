@@ -101,18 +101,13 @@
   "AchievementUnmetCounter": "解除済み（回数未達）",
   "AchievementCountHint": "達成フラグが設定された数です。累計回数は別に確認します。",
   "Appearances": "外見",
-  "UnlockAllAppearances": "全キャラの外見を解放",
-  "UnlockCharacterAppearances": "{0}の外見をすべて解放",
-  "SyncCharacterAppearances": "{0}の外見を同期",
   "SearchAppearances": "外見を検索…",
   "AllSlots": "全部位",
-  "LockedOnly": "未解放のみ",
-  "AppearanceUnlocked": "解放済み",
-  "UnlockOne": "解放",
+  "AppearanceChecked": "選択済み",
   "NoAppearances": "該当する外見がありません。",
-  "AppearanceConfirmation": "両方のセーブデータをバックアップし、すぐに {0} を更新します。現在のコーディネートは変わりません。",
   "SystemSaveRequired": "有効な bfssystem.sav を同じフォルダーに置き、セーブデータを開き直してください。",
-  "SaveBeforeUnlock": "先に他の変更を保存してください。",
-  "BackupAndSave": "バックアップして保存",
-  "AppearanceBackup": "外見を保存しました。元のファイルは同じフォルダー内の {0} にあります。"
+  "AppearanceBackup": "外見を保存しました。元のファイルは同じフォルダー内の {0} にあります。",
+  "SelectAllAppearances": "すべて選択",
+  "AppearancePending": "未保存の外見は {0} 件です。保存時にゲームと共有システムのデータをバックアップして更新します。",
+  "AppearanceCopy": "ゲームデータを {0} にコピーしました。共有システムデータは変更されていません。"
 }

@@ -42,12 +42,14 @@ func (a *App) View(c *ui.Context) {
 				a.collectionPage(c)
 			}
 		})
+		if a.Session != nil && a.Session.PendingAppearances() > 0 {
+			ui.Text(c, replaceFormat(a.T("AppearancePending"), rid(a.Session.PendingAppearances()))).Padding(0, 16, 12).TextColor(c.Theme().TextMuted)
+		}
 		if a.Status != "" {
 			ui.Text(c, a.Status).Padding(0, 16, 12)
 		}
 	})
 	a.inventoryDialogView(c)
-	a.appearanceDialog(c)
 	if a.Save != nil && len(a.pending) > 0 && (a.focusedInput == "" || prev != "" && prev != a.focusedInput) {
 		a.ApplyPending("")
 	}
@@ -176,9 +178,6 @@ func (a *App) charactersPage(c *ui.Context) {
 		}
 	}
 	a.splitPanes(c, "characters", "Characters", rows, listHeader{}, func() {
-		if *a.tab("characterTabs") == 4 && a.Session != nil {
-			a.allAppearanceAction(c)
-		}
 		if *a.tab("characterTabs") == 0 {
 			a.action(c, "MaxAllAP", true, func(s *save.Document) {
 				for _, x := range s.Characters() {

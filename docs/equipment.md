@@ -9,11 +9,11 @@ interface labels support all nine languages.
 
 The desktop editor reads the matching `bfssystem.sav` (format 5, 1,688 bytes)
 beside the open format 7 or 10 save. The appearance menu uses the system flags.
-The current save records unlocks separately. The Appearances tab shows the selected character’s system unlocks, grouped
-by slot. A single unlock applies only to that character and slot. The action
-beside the character name covers their full set, independent of the filters.
-The separate action below the party list covers every catalogued character,
-including those who have not joined the party. Existing outfits stay equipped.
+The current save records unlocks separately. Existing system unlocks appear
+checked and read-only. Select all affects editable styles matching the search
+and slot filters for the selected character. Selections persist when switching
+characters or filters. Each group counts checked styles among its matches.
+Existing outfits stay equipped.
 
 Run `python3 scripts/fetch_appearances.py > internal/save/data/appearances.tsv`
 to rebuild the catalog. An optional directory argument reads cached tables.
@@ -32,11 +32,12 @@ Add the slot offset (0, 30, 90, 150, 210 or 270 in equipment order) and
 at `base + i / 4` using integer division. The system base is `0x164` and
 the game base is `0x1494C0`. Preserve the upper flag, unused rows and outfits.
 
-Save other changes first. Confirmation immediately backs up both originals
-beside the save, then replaces only files with missing flags. If replacing the
-second file fails, the editor attempts to restore the first. To recover from an
-interrupted operation, close the game and restore both files from the same
-`xbde-backup-*` directory. Ordinary Save and Save As do not sync unlocks.
+File → Save backs up both originals once for a batch of appearance edits
+and writes new unlocks together with other pending changes. If writing the
+second file fails, the editor attempts to restore the first. To recover from
+an interruption, close the game and restore both files from the same
+`xbde-backup-*` directory. Save As exports a game save copy and leaves the
+shared system file and pending selections unchanged.
 
 ## Inventory references
 

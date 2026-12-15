@@ -1,22 +1,27 @@
 package app
 
 import (
-	"github.com/egoist/mygo/ui"
-	"github.com/jinghaihan/xbde-save-editor/internal/save"
+	"bytes"
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/egoist/mygo/ui"
+	"github.com/jinghaihan/xbde-save-editor/internal/save"
 )
 
-func TestAppearanceScope(t *testing.T) {
+func TestAppearanceChecks(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "bfsgame00.sav")
+	systemPath := filepath.Join(dir, "bfssystem.sav")
 	system := make([]byte, 1688)
 	system[0] = 5
-	if err := os.WriteFile(path, fixture(t).Save.Bytes(), 0600); err != nil {
+	system[0x164] = 1
+	game := fixture(t).Save.Bytes()
+	if err := os.WriteFile(path, game, 0600); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "bfssystem.sav"), system, 0600); err != nil {
+	if err := os.WriteFile(systemPath, system, 0600); err != nil {
 		t.Fatal(err)
 	}
 	a := New()
@@ -33,42 +38,70 @@ func TestAppearanceScope(t *testing.T) {
 			t.Fatal(err)
 		}
 		tt.Frame()
-	}
-	count := func(id, n int) {
-		t.Helper()
-		p, ok := a.Session.Appearances(save.CharacterAppearances(id))
-		if !ok || p.System != n || p.Current != n {
-			t.Fatal(id, p, a.Status)
+		if _, ok := tt.AccessByRole(ui.RoleAlertDialog, ""); ok {
+			t.Fatal("unexpected prompt")
 		}
 	}
-	click("Unlock Shulk · Weapon · Monado I")
-	if a.appearancePrompt == nil || !tt.Focused(a.T("Cancel")) {
-		t.Fatal("expected Cancel by default")
+	pending := func(n int) {
+		t.Helper()
+		if got := a.Session.PendingAppearances(); got != n {
+			t.Fatalf("pending = %d, want %d", got, n)
+		}
 	}
-	tt.Key(0, ui.KeyEnter)
+	first, ok := tt.AccessByRole(ui.RoleCheckBox, "Weapon · Monado I")
+	if !ok || !first.Disabled {
+		t.Fatal("existing unlock must be read-only")
+	}
+	click("Weapon · Monado II")
+	pending(1)
+	click("Weapon · Monado II")
+	pending(0)
+	if a.Session.Changed() {
+		t.Fatal("undo left changes")
+	}
+	click("Weapon · Monado II")
+	a.appearanceFilters = appearanceFilters{query: "orion type i", slot: 3}
 	tt.Frame()
-	count(1, 0)
-	click("Unlock Shulk · Weapon · Monado I")
-	click(a.T("BackupAndSave"))
-	count(1, 1)
-	count(2, 0)
-	a.appearanceFilters = appearanceFilters{query: "orion type i", slot: 3, lockedOnly: true}
+	click("Select all")
+	pending(3)
+	click("Torso · Orion Type I")
+	pending(2)
+	click("Select all")
+	pending(3)
+	click("Select all")
+	pending(1)
+	click("Torso · Orion Type I")
+	pending(2)
+	a.table("characters").RequestedID = "2"
 	tt.Frame()
-	one := "Unlock Shulk · Torso · Orion Type I"
-	if _, ok := tt.AccessByRole(ui.RoleButton, "Unlock Shulk · Head · Orion Type I"); ok {
-		t.Fatal("wrong slot")
+	click("Select all")
+	pending(4)
+	a.table("characters").RequestedID = "1"
+	tt.Frame()
+	click("Torso · Orion Type I")
+	pending(3)
+	for file, want := range map[string][]byte{path: game, systemPath: system} {
+		if b, err := os.ReadFile(file); err != nil || !bytes.Equal(b, want) {
+			t.Fatal("changed before save", file)
+		}
 	}
-	click(one)
-	click(a.T("BackupAndSave"))
-	count(1, 2)
-	if _, ok := tt.AccessByRole(ui.RoleButton, one); ok {
-		t.Fatal("unlocked row still selectable")
+	a.save(false)
+	pending(0)
+	if a.Session.Changed() {
+		t.Fatal(a.Status)
 	}
-	click("Unlock all for Shulk")
-	click(a.T("BackupAndSave"))
-	count(1, 228)
-	count(2, 0)
-	click(a.T("UnlockAllAppearances"))
-	click(a.T("BackupAndSave"))
-	count(2, 215)
+	backups, _ := filepath.Glob(filepath.Join(dir, "xbde-backup-*"))
+	if len(backups) != 1 {
+		t.Fatal("expected one backup for all changes")
+	}
+	s, err := save.OpenSession(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, pc := range []int{1, 2} {
+		p, ok := s.Appearances(save.CharacterAppearances(pc))
+		if !ok || p.System != 2 || p.Current != pc {
+			t.Fatal(pc, p)
+		}
+	}
 }

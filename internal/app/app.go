@@ -57,7 +57,6 @@ type App struct {
 	languageChosen         bool
 	confirm                bool
 	confirmAction          func()
-	appearancePrompt       *appearancePrompt
 	appearanceFilters      appearanceFilters
 }
 
@@ -103,6 +102,10 @@ func (a *App) Load(path string) error {
 	if e != nil {
 		return e
 	}
+	a.useSession(s)
+	return nil
+}
+func (a *App) useSession(s *save.Session) {
 	a.Session = s
 	a.Save = s.Document
 	a.Path = s.Path
@@ -112,7 +115,6 @@ func (a *App) Load(path string) error {
 	a.pendingOrder = nil
 	a.focusedInput = ""
 	a.inventoryDialog = nil
-	a.appearancePrompt = nil
 	a.appearanceFilters = appearanceFilters{}
 	a.numbers = map[string]*float64{}
 	a.choices = map[string]*string{}
@@ -124,7 +126,6 @@ func (a *App) Load(path string) error {
 	if a.win != nil {
 		a.menu()
 	}
-	return nil
 }
 func (a *App) stage(key string, fn edit) {
 	if a.pending[key] == nil {
@@ -259,21 +260,7 @@ func (a *App) loadPath(path string) {
 				a.Status = e.Error()
 				return
 			}
-			a.Session = s
-			a.Save = s.Document
-			a.Path = s.Path
-			a.invalid = map[string]string{}
-			a.pending = map[string]edit{}
-			a.pendingOrder = nil
-			a.focusedInput = ""
-			a.numbers = map[string]*float64{}
-			a.choices = map[string]*string{}
-			a.flags = map[string]*bool{}
-			a.drafts = map[string]any{}
-			a.tables = map[string]*tableState{}
-			a.revision++
-			a.Status = ""
-			a.menu()
+			a.useSession(s)
 		})
 	}()
 }
@@ -289,16 +276,23 @@ func (a *App) open() {
 		})
 	}()
 }
+func (a *App) saveFile(path string) {
+	if err := a.SaveTo(path); err != nil {
+		a.Status = err.Error()
+	} else if a.Session.LastBackup != "" {
+		a.Status = replaceFormat(a.T("AppearanceBackup"), filepath.Base(a.Session.LastBackup))
+	} else if a.Session.PendingAppearances() > 0 {
+		a.Status = replaceFormat(a.T("AppearanceCopy"), path)
+	} else {
+		a.Status = a.T("Saved") + " " + path
+	}
+}
 func (a *App) save(as bool) {
 	if a.Save == nil {
 		return
 	}
 	if !as {
-		if e := a.SaveTo(a.Path); e != nil {
-			a.Status = e.Error()
-		} else {
-			a.Status = a.T("Saved") + " " + a.Path
-		}
+		a.saveFile(a.Path)
 		return
 	}
 	go func() {
@@ -307,11 +301,7 @@ func (a *App) save(as bool) {
 			if e != nil {
 				a.Status = e.Error()
 			} else if path != "" {
-				if e = a.SaveTo(path); e != nil {
-					a.Status = e.Error()
-				} else {
-					a.Status = a.T("Saved") + " " + path
-				}
+				a.saveFile(path)
 			}
 		})
 	}()

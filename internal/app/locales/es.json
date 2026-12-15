@@ -101,18 +101,13 @@
   "AchievementUnmetCounter": "Desbloqueado (contador insuficiente)",
   "AchievementCountHint": "Número de indicadores de logro activados; los contadores se comprueban por separado.",
   "Appearances": "Apariencias",
-  "UnlockAllAppearances": "Desbloquear para todos",
-  "UnlockCharacterAppearances": "Desbloquear todo para {0}",
-  "SyncCharacterAppearances": "Sincronizar apariencias de {0}",
   "SearchAppearances": "Buscar apariencia…",
   "AllSlots": "Todas las partes",
-  "LockedOnly": "Solo bloqueadas",
-  "AppearanceUnlocked": "Desbloqueada",
-  "UnlockOne": "Desbloquear",
+  "AppearanceChecked": "Selección",
   "NoAppearances": "No hay resultados.",
-  "AppearanceConfirmation": "Se hará una copia de ambos archivos y se actualizará {0} de inmediato. Los atuendos actuales se conservarán.",
   "SystemSaveRequired": "Coloca un bfssystem.sav válido junto a la partida y vuelve a abrirla.",
-  "SaveBeforeUnlock": "Guarda primero los demás cambios.",
-  "BackupAndSave": "Crear copia y guardar",
-  "AppearanceBackup": "Apariencias guardadas. Los originales están en la subcarpeta {0} junto a la partida."
+  "AppearanceBackup": "Apariencias guardadas. Los originales están en la subcarpeta {0} junto a la partida.",
+  "SelectAllAppearances": "Seleccionar todo",
+  "AppearancePending": "Apariencias sin guardar: {0}. Al guardar se hace una copia y se actualizan la partida y los datos compartidos.",
+  "AppearanceCopy": "Partida copiada en {0}. Los datos del sistema no han cambiado."
 }

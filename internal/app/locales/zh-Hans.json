@@ -101,18 +101,13 @@
   "AchievementUnmetCounter": "已解锁（计数未达标）",
   "AchievementCountHint": "已设置完成标记的数量；累计计数单独核对。",
   "Appearances": "外观",
-  "UnlockAllAppearances": "解锁全角色外观",
-  "UnlockCharacterAppearances": "解锁{0}的全部外观",
-  "SyncCharacterAppearances": "同步{0}的外观到当前存档",
   "SearchAppearances": "搜索外观…",
   "AllSlots": "全部部位",
-  "LockedOnly": "仅看未解锁",
-  "AppearanceUnlocked": "已解锁",
-  "UnlockOne": "解锁",
+  "AppearanceChecked": "已选",
   "NoAppearances": "没有符合条件的外观。",
-  "AppearanceConfirmation": "将备份两份存档并立即更新 {0}。不会改变当前穿搭。",
   "SystemSaveRequired": "请将有效的 bfssystem.sav 放在存档目录中，然后重新打开存档。",
-  "SaveBeforeUnlock": "请先保存其他修改，再解锁外观。",
-  "BackupAndSave": "备份并保存",
-  "AppearanceBackup": "外观已保存。原始存档已备份至同目录的 {0} 文件夹。"
+  "AppearanceBackup": "外观已保存。原始存档已备份至同目录的 {0} 文件夹。",
+  "SelectAllAppearances": "全选",
+  "AppearancePending": "{0} 项外观待保存。保存时会自动备份并更新当前存档和共享系统存档。",
+  "AppearanceCopy": "已另存进度副本 {0}。系统存档未更新。"
 }

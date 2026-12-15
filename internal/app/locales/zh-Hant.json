@@ -101,18 +101,13 @@
   "AchievementUnmetCounter": "已解鎖（計數未達標）",
   "AchievementCountHint": "已設定完成標記的數量；累計計數另外核對。",
   "Appearances": "外觀",
-  "UnlockAllAppearances": "解鎖全角色外觀",
-  "UnlockCharacterAppearances": "解鎖{0}的全部外觀",
-  "SyncCharacterAppearances": "同步{0}的外觀至目前存檔",
   "SearchAppearances": "搜尋外觀…",
   "AllSlots": "所有部位",
-  "LockedOnly": "僅顯示未解鎖",
-  "AppearanceUnlocked": "已解鎖",
-  "UnlockOne": "解鎖",
+  "AppearanceChecked": "已選",
   "NoAppearances": "沒有符合條件的外觀。",
-  "AppearanceConfirmation": "將備份兩份存檔並立即更新 {0}。不會變更目前穿搭。",
   "SystemSaveRequired": "請將有效的 bfssystem.sav 放在存檔資料夾中，然後重新開啟存檔。",
-  "SaveBeforeUnlock": "請先儲存其他變更，再解鎖外觀。",
-  "BackupAndSave": "備份並儲存",
-  "AppearanceBackup": "外觀已儲存。原始存檔已備份至同目錄的 {0} 資料夾。"
+  "AppearanceBackup": "外觀已儲存。原始存檔已備份至同目錄的 {0} 資料夾。",
+  "SelectAllAppearances": "全選",
+  "AppearancePending": "{0} 項外觀尚未儲存。儲存時會自動備份並更新目前存檔與共用系統存檔。",
+  "AppearanceCopy": "已另存進度副本 {0}。系統存檔未更新。"
 }

@@ -34,6 +34,16 @@ func systemFixture() []byte {
 	return raw
 }
 
+func stageAndSave(s *Session, sel AppearanceSelection) (string, error) {
+	if err := s.StageAppearances(sel); err != nil {
+		return "", err
+	}
+	if err := s.Save(s.Path); err != nil {
+		return "", err
+	}
+	return s.LastBackup, nil
+}
+
 func TestAppearanceUnlocks(t *testing.T) {
 	appearanceMask := AllAppearances().mask()
 	// Reference mask computed independently from the individual style rows.
@@ -50,7 +60,7 @@ func TestAppearanceUnlocks(t *testing.T) {
 		if p, ok := s.Appearances(AllAppearances()); !ok || p != (AppearanceProgress{0, 1, 1477}) {
 			t.Fatal("wrong unlock counts", p)
 		}
-		backup, err := s.UnlockAppearances(AllAppearances())
+		backup, err := stageAndSave(s, AllAppearances())
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -79,7 +89,7 @@ func TestAppearanceUnlocks(t *testing.T) {
 		if p, _ := s.Appearances(AllAppearances()); p.System != 1477 || p.Current != 1477 {
 			t.Fatal(p)
 		}
-		if again, err := s.UnlockAppearances(AllAppearances()); err != nil || again != "" {
+		if again, err := stageAndSave(s, AllAppearances()); err != nil || again != "" {
 			t.Fatal("not idempotent", again, err)
 		}
 		s.Document.SetResources(pointer(100), nil)
@@ -103,14 +113,14 @@ func TestAppearanceGuards(t *testing.T) {
 		if _, ok := s.Appearances(AllAppearances()); ok {
 			t.Fatal("invalid system save accepted")
 		}
-		if _, err := s.UnlockAppearances(AllAppearances()); err == nil {
+		if _, err := stageAndSave(s, AllAppearances()); err == nil {
 			t.Fatal("unlock accepted")
 		}
 		if err := checkOriginal(s.Path, game); err != nil {
 			t.Fatal(err)
 		}
 	}
-	for _, changed := range []string{"game", "system", "pending", "unsupported"} {
+	for _, changed := range []string{"game", "system", "unsupported"} {
 		t.Run(changed, func(t *testing.T) {
 			before, system := bytes.Clone(game), systemFixture()
 			if changed == "unsupported" {
@@ -123,8 +133,6 @@ func TestAppearanceGuards(t *testing.T) {
 				before[50] ^= 1
 			case "system":
 				system[50] ^= 1
-			case "pending":
-				s.Document.SetResources(pointer(42), nil)
 			}
 			if err := os.WriteFile(s.Path, before, 0600); err != nil {
 				t.Fatal(err)
@@ -132,7 +140,7 @@ func TestAppearanceGuards(t *testing.T) {
 			if err := os.WriteFile(path, system, 0600); err != nil {
 				t.Fatal(err)
 			}
-			if _, err := s.UnlockAppearances(AllAppearances()); err == nil {
+			if _, err := stageAndSave(s, AllAppearances()); err == nil {
 				t.Fatal("unsafe unlock allowed")
 			}
 			if err := checkOriginal(s.Path, before); err != nil {
@@ -155,7 +163,7 @@ func TestAppearanceSelectionBoundaries(t *testing.T) {
 				body = item
 			}
 		}
-		if _, err := s.UnlockAppearances(body.Only()); err != nil {
+		if _, err := stageAndSave(s, body.Only()); err != nil {
 			t.Fatal(err)
 		}
 		system[0x17f] |= 4
@@ -174,7 +182,7 @@ func TestAppearanceSelectionBoundaries(t *testing.T) {
 				t.Fatalf("wrong status for %v", item)
 			}
 		}
-		if _, err := s.UnlockAppearances(CharacterAppearances(1)); err != nil {
+		if _, err := stageAndSave(s, CharacterAppearances(1)); err != nil {
 			t.Fatal(err)
 		}
 		if p, _ := s.Appearances(AllAppearances()); p != (AppearanceProgress{228, 228, 1477}) {
@@ -186,7 +194,7 @@ func TestAppearanceSelectionBoundaries(t *testing.T) {
 			}
 		}
 		for _, sel := range []AppearanceSelection{CharacterAppearances(0), CharacterAppearances(9), Appearance{CharacterID: 2}.Only()} {
-			if _, err := s.UnlockAppearances(sel); err == nil {
+			if _, err := stageAndSave(s, sel); err == nil {
 				t.Fatal("unknown appearance must never expand to all")
 			}
 		}
@@ -198,5 +206,79 @@ func TestAppearanceCharacterCatalog(t *testing.T) {
 		if got := len(CharacterAppearances(pc).Items()); got != want {
 			t.Errorf("pc %d: got %d, want %d", pc, got, want)
 		}
+	}
+}
+
+func TestAppearanceSystemOnly(t *testing.T) {
+	game := fixture(t).Bytes()
+	game[gameLooks] = 1
+	s := openAppearancePair(t, game, systemFixture())
+	sel := CharacterAppearances(1).Items()[0].Only()
+	if err := s.StageAppearances(sel); err != nil {
+		t.Fatal(err)
+	}
+	if !s.Changed() || !bytes.Equal(s.Document.data, game) {
+		t.Fatal("expected only the system to need an update")
+	}
+	s.UndoAppearances(sel)
+	if s.Changed() {
+		t.Fatal("undo should preserve the original game flag")
+	}
+	if _, err := stageAndSave(s, sel); err != nil {
+		t.Fatal(err)
+	}
+	if !s.AppearanceUnlocked(sel.Items()[0]) || s.Changed() {
+		t.Fatal("system flag was not saved")
+	}
+}
+
+func TestAppearanceCopyAndRetry(t *testing.T) {
+	game, system := fixture(t).Bytes(), systemFixture()
+	system[systemLooks] = 4
+	s := openAppearancePair(t, game, system)
+	dir := filepath.Dir(s.Path)
+	sys := filepath.Join(dir, systemName)
+	copyPath := filepath.Join(dir, "copy.sav")
+	s.Document.SetResources(pointer(123456), nil)
+	if err := s.StageAppearances(CharacterAppearances(1)); err != nil {
+		t.Fatal(err)
+	}
+	want := s.Document.Bytes()
+	if s.PendingAppearances() != 227 || want[gameLooks]&5 != 1 {
+		t.Fatal("already unlocked styles should be left alone")
+	}
+	if err := s.Save(copyPath); err != nil {
+		t.Fatal(err)
+	}
+	for path, data := range map[string][]byte{s.Path: game, sys: system, copyPath: want} {
+		if err := checkOriginal(path, data); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if s.LastBackup != "" || !s.Changed() {
+		t.Fatal("saving a copy must leave edits pending")
+	}
+	modified := bytes.Clone(system)
+	modified[50] ^= 1
+	if err := os.WriteFile(sys, modified, 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Save(s.Path); err == nil || s.PendingAppearances() != 227 {
+		t.Fatal("failed save should keep selections")
+	}
+	if err := checkOriginal(s.Path, game); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(sys, system, 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Save(s.Path); err != nil {
+		t.Fatal(err)
+	}
+	if err := checkOriginal(s.Path, want); err != nil {
+		t.Fatal(err)
+	}
+	if s.Changed() || s.LastBackup == "" {
+		t.Fatal("expected all edits saved and backed up")
 	}
 }

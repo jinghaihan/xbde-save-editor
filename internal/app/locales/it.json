@@ -101,18 +101,13 @@
   "AchievementUnmetCounter": "Sbloccato (contatore insufficiente)",
   "AchievementCountHint": "Numero di indicatori di completamento attivi; i contatori vengono verificati separatamente.",
   "Appearances": "Aspetti",
-  "UnlockAllAppearances": "Sblocca per tutti",
-  "UnlockCharacterAppearances": "Sblocca tutto per {0}",
-  "SyncCharacterAppearances": "Sincronizza gli aspetti di {0}",
   "SearchAppearances": "Cerca aspetto…",
   "AllSlots": "Tutte le parti",
-  "LockedOnly": "Solo bloccati",
-  "AppearanceUnlocked": "Sbloccato",
-  "UnlockOne": "Sblocca",
+  "AppearanceChecked": "Selezione",
   "NoAppearances": "Nessun aspetto trovato.",
-  "AppearanceConfirmation": "Verrà creata una copia di entrambi i file e {0} verrà aggiornato subito. Gli abiti attuali non cambieranno.",
   "SystemSaveRequired": "Metti un file bfssystem.sav valido accanto al salvataggio e riaprilo.",
-  "SaveBeforeUnlock": "Salva prima le altre modifiche.",
-  "BackupAndSave": "Crea copia e salva",
-  "AppearanceBackup": "Aspetti salvati. Gli originali si trovano nella sottocartella {0} accanto al salvataggio."
+  "AppearanceBackup": "Aspetti salvati. Gli originali si trovano nella sottocartella {0} accanto al salvataggio.",
+  "SelectAllAppearances": "Seleziona tutto",
+  "AppearancePending": "Aspetti da salvare: {0}. Il salvataggio crea una copia e aggiorna la partita e i dati di sistema condivisi.",
+  "AppearanceCopy": "Partita copiata in {0}. I dati di sistema restano invariati."
 }

@@ -231,10 +231,12 @@ func (d *Document) bit(p, bit int) bool { return d.data[p+bit/8]&(1<<uint(bit%8)
 func (d *Document) setBit(p, bit int)   { d.data[p+bit/8] |= 1 << uint(bit%8) }
 
 type Session struct {
-	Path     string
-	Document *Document
-	original []byte
-	system   []byte
+	Path         string
+	Document     *Document
+	original     []byte
+	system       []byte
+	pendingLooks [908]byte
+	LastBackup   string
 }
 
 func OpenSession(path string) (*Session, error) {
@@ -248,7 +250,9 @@ func OpenSession(path string) (*Session, error) {
 	}
 	return &Session{Path: p, Document: d, original: d.Bytes(), system: readSystemSave(filepath.Dir(p))}, nil
 }
-func (s *Session) Changed() bool { return !bytes.Equal(s.original, s.Document.data) }
+func (s *Session) Changed() bool {
+	return s.PendingAppearances() > 0 || !bytes.Equal(s.original, s.Document.data)
+}
 
 func (s *Session) isSource(path string) (bool, error) {
 	if path == s.Path {
@@ -278,6 +282,22 @@ func (s *Session) Save(path string) error {
 	}
 	if _, e = Parse(s.Document.data); e != nil {
 		return e
+	}
+	s.LastBackup = ""
+	if strings.EqualFold(filepath.Base(p), systemName) {
+		return fmt.Errorf("cannot overwrite a system save with a game save")
+	}
+	if s.PendingAppearances() > 0 {
+		same, err := s.isSource(p)
+		if err != nil {
+			return err
+		}
+		if same {
+			if p != s.Path {
+				return fmt.Errorf("save appearance edits to the original path")
+			}
+			return s.saveWithAppearances()
+		}
 	}
 	e = replaceFile(p, s.Document.data, func() error {
 		same, err := s.isSource(p)

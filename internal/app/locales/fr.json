@@ -101,18 +101,13 @@
   "AchievementUnmetCounter": "Débloqué (compteur insuffisant)",
   "AchievementCountHint": "Nombre d’indicateurs de réussite activés ; les compteurs sont vérifiés séparément.",
   "Appearances": "Apparences",
-  "UnlockAllAppearances": "Tout débloquer pour tous",
-  "UnlockCharacterAppearances": "Tout débloquer pour {0}",
-  "SyncCharacterAppearances": "Synchroniser les styles de {0}",
   "SearchAppearances": "Rechercher…",
   "AllSlots": "Toutes les parties",
-  "LockedOnly": "À débloquer",
-  "AppearanceUnlocked": "Débloqué",
-  "UnlockOne": "Débloquer",
+  "AppearanceChecked": "Sélection",
   "NoAppearances": "Aucune apparence trouvée.",
-  "AppearanceConfirmation": "Les deux fichiers seront copiés avant la mise à jour immédiate de {0}. Les tenues actuelles seront conservées.",
   "SystemSaveRequired": "Placez un fichier bfssystem.sav valide à côté de la sauvegarde et rouvrez-la.",
-  "SaveBeforeUnlock": "Enregistrez les autres modifications avant de débloquer les apparences.",
-  "BackupAndSave": "Copier et enregistrer",
-  "AppearanceBackup": "Apparences enregistrées. Les originaux sont dans le sous-dossier {0} de la sauvegarde."
+  "AppearanceBackup": "Apparences enregistrées. Les originaux sont dans le sous-dossier {0} de la sauvegarde.",
+  "SelectAllAppearances": "Tout sélectionner",
+  "AppearancePending": "{0} apparence(s) en attente. L’enregistrement copie puis met à jour la partie et les données système partagées.",
+  "AppearanceCopy": "Partie copiée dans {0}. Les données système restent inchangées."
 }

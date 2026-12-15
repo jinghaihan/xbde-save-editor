@@ -101,18 +101,13 @@
   "AchievementUnmetCounter": "Unlocked (counter unmet)",
   "AchievementCountHint": "Number of completion flags set; counters are checked separately.",
   "Appearances": "Appearances",
-  "UnlockAllAppearances": "Unlock for all characters",
-  "UnlockCharacterAppearances": "Unlock all for {0}",
-  "SyncCharacterAppearances": "Sync {0} to this save",
   "SearchAppearances": "Search appearances…",
   "AllSlots": "All slots",
-  "LockedOnly": "Locked only",
-  "AppearanceUnlocked": "Unlocked",
-  "UnlockOne": "Unlock",
+  "AppearanceChecked": "Selected",
   "NoAppearances": "No matching appearances.",
-  "AppearanceConfirmation": "Both files will be backed up before updating {0} immediately. Current outfits will be preserved.",
   "SystemSaveRequired": "Place a valid bfssystem.sav next to this save and reopen it.",
-  "SaveBeforeUnlock": "Save your other changes before unlocking appearances.",
-  "BackupAndSave": "Back up and save",
-  "AppearanceBackup": "Appearances saved. Both originals are in {0} next to your save."
+  "AppearanceBackup": "Appearances saved. Both originals are in {0} next to your save.",
+  "SelectAllAppearances": "Select all",
+  "AppearancePending": "Unsaved appearances: {0}. Saving backs up and updates the game and shared system saves.",
+  "AppearanceCopy": "Game save copied to {0}. The shared system save is unchanged."
 }
